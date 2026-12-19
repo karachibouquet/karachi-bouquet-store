@@ -40,33 +40,16 @@ export const PAGE_SEO = Object.freeze({
     type: "website",
     schemaType: "WebSite",
   },
-  categories: {
-    path: "/categories",
-    title: "Bouquet Categories | Money, Chocolate, Snack & Custom Gifts | Karachi Bouquet",
-    description:
-      "Browse all Karachi Bouquet gifting categories: PKR Money Bouquets, Chocolate Bouquets, Snack Bouquets, and bespoke occasion gift hampers.",
-    type: "website",
-    schemaType: "CollectionPage",
-  },
-  category: {
-    path: "/category",
-    title: "Shop by Category | Karachi Bouquet",
-    description:
-      "Filter Karachi Bouquet arrangements by PKR denomination, price range, and bouquet style with instant WhatsApp ordering.",
-    robots: "noindex, follow",
-    type: "website",
-    schemaType: "CollectionPage",
-  },
-  products: {
-    path: "/products",
-    title: "All Bouquets & Custom Gifts | Karachi Bouquet",
+  product: {
+    path: "/product",
+    title: "Product | Money, Chocolate & Snack Bouquets | Karachi Bouquet",
     description:
       "Explore our complete catalog of PKR money bouquets, Ferrero Rocher chocolate bouquets, gourmet snack bouquets, and luxury gift boxes in Karachi.",
     type: "website",
     schemaType: "CollectionPage",
   },
-  product: {
-    path: "/product",
+  "product-detail": {
+    path: "/product-detail",
     title: "Custom Bouquet Order | Karachi Bouquet",
     description:
       "Customize your PKR note denomination, chocolate count, gift card message, and Karachi delivery area, then order directly on WhatsApp.",
@@ -76,7 +59,7 @@ export const PAGE_SEO = Object.freeze({
   },
   blog: {
     path: "/blog",
-    title: "Gifting Journal & Guides | Karachi Bouquet",
+    title: "Gifting Blog & Guides | Karachi Bouquet",
     description:
       "Ideas and guides for PKR money bouquets, chocolate arrangements, Eid hampers, and luxury gifting in Karachi.",
     type: "website",
@@ -84,7 +67,7 @@ export const PAGE_SEO = Object.freeze({
   },
   "blog-detail": {
     path: "/blog-detail",
-    title: "Gifting Journal Article | Karachi Bouquet",
+    title: "Blog Article | Karachi Bouquet",
     description: "Read gifting guides and celebration tips from Karachi Bouquet.",
     robots: "noindex, follow",
     type: "article",
@@ -258,10 +241,8 @@ export function replaceSeoHead(html, page, siteUrl = SITE_CONFIG.url) {
 export function cleanInternalLinks(html) {
   const replacements = {
     "index.html": "/",
-    "categories.html": "/categories",
-    "category.html": "/category",
-    "products.html": "/products",
     "product.html": "/product",
+    "product-detail.html": "/product-detail",
     "blog.html": "/blog",
     "blog-detail.html": "/blog-detail",
     "about.html": "/about",

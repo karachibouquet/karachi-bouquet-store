@@ -79,15 +79,18 @@ document.querySelector("[data-account-orders]").innerHTML = orders?.length
 
 const wishlist = await db.client
   .from("wishlists")
-  .select("created_at,products(name,slug,price)")
+  .select("created_at,products(name,slug,category,price)")
   .eq("user_id", session.user.id);
 
 document.querySelector("[data-account-wishlist]").innerHTML = wishlist.data
   ?.length
   ? wishlist.data
-      .map(
-        (item) =>
-          `<a class="account-item" href="/product?slug=${encodeURIComponent(item.products.slug)}"><strong>${item.products.name}</strong><b class="tabular-nums">${formatPKR(item.products.price)}</b></a>`,
-      )
+      .map((item) => {
+        const catSlug = String(item.products.category || "money-bouquets")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        return `<a class="account-item" href="/product/${encodeURIComponent(catSlug)}/${encodeURIComponent(item.products.slug)}"><strong>${item.products.name}</strong><b class="tabular-nums">${formatPKR(item.products.price)}</b></a>`;
+      })
       .join("")
   : "<p>Your saved bouquets list is empty.</p>";

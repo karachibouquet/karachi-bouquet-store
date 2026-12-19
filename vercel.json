@@ -5,9 +5,8 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/categories.html", "destination": "/categories", "permanent": true },
-    { "source": "/category.html", "destination": "/category", "permanent": true },
-    { "source": "/products.html", "destination": "/products", "permanent": true },
+    { "source": "/products", "destination": "/product", "permanent": true },
+    { "source": "/products.html", "destination": "/product", "permanent": true },
     { "source": "/product.html", "destination": "/product", "permanent": true },
     { "source": "/blog.html", "destination": "/blog", "permanent": true },
     { "source": "/about.html", "destination": "/about", "permanent": true },
@@ -19,8 +18,8 @@
     { "source": "/shipping-policy.html", "destination": "/shipping-policy", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/category/:slug", "destination": "/category?slug=:slug" },
-    { "source": "/products/:slug", "destination": "/product?slug=:slug" },
+    { "source": "/product/:category/:slug", "destination": "/product-detail?category=:category&slug=:slug" },
+    { "source": "/product/:category", "destination": "/product?category=:category" },
     { "source": "/blog/:slug", "destination": "/blog-detail?blog=:slug" }
   ],
   "headers": [

@@ -141,18 +141,20 @@ onReady(() => {
   const page = document.body.dataset.page || "";
   const searchParams = new URLSearchParams(window.location.search);
   const pathParts = window.location.pathname.split("/").filter(Boolean);
-  const isPrettyProduct =
-    pathParts[0]?.toLowerCase() === "products" && Boolean(pathParts[1]);
-  const isPrettyCategory =
-    pathParts[0]?.toLowerCase() === "category" && Boolean(pathParts[1]);
+  const isNestedProductDetail =
+    pathParts[0]?.toLowerCase() === "product" && pathParts.length >= 3;
+  const isNestedProductCategory =
+    pathParts[0]?.toLowerCase() === "product" &&
+    pathParts.length === 2 &&
+    !/^product\.html$/i.test(pathParts[1]);
   const isPrettyBlog =
     pathParts[0]?.toLowerCase() === "blog" && Boolean(pathParts[1]);
 
   const routeName = (
-    isPrettyProduct
-      ? "product"
-      : isPrettyCategory
-        ? "category"
+    isNestedProductDetail
+      ? "product-detail"
+      : isNestedProductCategory
+        ? "product"
         : isPrettyBlog
           ? "blog-detail"
           : pathParts.at(-1) || "index"
@@ -162,22 +164,17 @@ onReady(() => {
 
   const isRoute = (name) => routeName === name;
 
-  const productSlug = isPrettyProduct
-    ? decodeURIComponent(pathParts[1])
+  const productSlug = isNestedProductDetail
+    ? decodeURIComponent(pathParts[2]).replace(/\.html$/i, "")
     : searchParams.get("slug") || searchParams.get("product");
 
-  const categorySlug = isPrettyCategory
-    ? decodeURIComponent(pathParts[1])
-    : searchParams.get("slug");
+  const categorySlug = isNestedProductDetail || isNestedProductCategory
+    ? decodeURIComponent(pathParts[1]).replace(/\.html$/i, "")
+    : searchParams.get("category") || "";
 
   const blogSlug = isPrettyBlog
-    ? decodeURIComponent(pathParts[1])
+    ? decodeURIComponent(pathParts[1]).replace(/\.html$/i, "")
     : searchParams.get("blog") || searchParams.get("slug");
-
-  const productHref = (slug) => `/product?slug=${encodeURIComponent(slug)}`;
-  const prettyProductPath = (slug) => `/products/${encodeURIComponent(slug)}`;
-  const categoryHref = (slug) => `/category?slug=${encodeURIComponent(slug)}`;
-  const blogHref = (slug) => `/blog/${encodeURIComponent(slug)}`;
 
   const isLocalPreview = ["localhost", "127.0.0.1", "::1"].includes(
     location.hostname,
@@ -229,6 +226,30 @@ onReady(() => {
   const visibleProducts = managedInventory.filter(
     (product) => product.enabled ?? product.status === "active",
   );
+
+  const productHref = (productOrSlug, explicitCatSlug = "") => {
+    if (productOrSlug && typeof productOrSlug === "object") {
+      const catSlug =
+        productOrSlug.categorySlug ||
+        categorySlugFromName(productOrSlug.category) ||
+        "money-bouquets";
+      const slug = productOrSlug.slug || productOrSlug.id;
+      return `/product/${encodeURIComponent(catSlug)}/${encodeURIComponent(slug)}`;
+    }
+    const slug = String(productOrSlug || "");
+    const found = managedInventory.find(
+      (item) => item.slug === slug || item.id === slug,
+    );
+    const catSlug =
+      explicitCatSlug ||
+      found?.categorySlug ||
+      categorySlugFromName(found?.category) ||
+      "money-bouquets";
+    return `/product/${encodeURIComponent(catSlug)}/${encodeURIComponent(slug)}`;
+  };
+  const categoryProductHref = (slug) =>
+    slug ? `/product/${encodeURIComponent(slug)}` : "/product";
+  const blogHref = (slug) => `/blog/${encodeURIComponent(slug)}`;
 
   // Ensure legal links exist in footer
   document.querySelectorAll(".footer-links").forEach((group) => {
@@ -287,7 +308,7 @@ onReady(() => {
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && input.value.trim()) {
           event.preventDefault();
-          location.href = `/products?q=${encodeURIComponent(input.value.trim())}`;
+          location.href = `/product?q=${encodeURIComponent(input.value.trim())}`;
         }
       });
     }
@@ -365,10 +386,12 @@ onReady(() => {
     };
   };
 
-  const renderProductCardHtml = (product) => {
-    const slug = product.slug || product.id;
+  const renderProductCardHtml = (product, options = {}) => {
+    const { marquee = false, clone = false } = options;
     const out = Number(product.stock) <= 0;
     const catSlug = product.categorySlug || categorySlugFromName(product.category);
+    const href = productHref(product);
+    const tabAttr = clone ? ' tabindex="-1"' : "";
     const hasCompare =
       Number(product.comparePrice) > Number(product.price || 0);
     const badgeText = out
@@ -379,17 +402,17 @@ onReady(() => {
         ? `PKR ${product.denominations.map((d) => d.toLocaleString("en-PK")).join(" · ")} notes`
         : product.category;
 
-    return `<article class="product-card" data-product-card data-category="all ${contentEscape(catSlug)}${product.featured ? " best" : ""}" data-price="${Number(product.price || 0)}" data-denominations="${(product.denominations || []).join(",")}">
-      <a class="image-link" href="${productHref(slug)}"><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" loading="lazy" decoding="async"></a>
+    return `<article class="product-card${marquee ? " marquee-product-card" : ""}" data-product-card data-category="all ${contentEscape(catSlug)}${product.featured ? " best" : ""}" data-price="${Number(product.price || 0)}" data-denominations="${(product.denominations || []).join(",")}">
+      <a class="image-link" href="${href}"${tabAttr}><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" loading="lazy" decoding="async"></a>
       <span class="badge-light product-badge">${contentEscape(badgeText)}</span>
       <div class="product-body">
         <small style="color:var(--secondary);font-weight:700;font-size:12px;">${contentEscape(denomHint)}</small>
-        <h3><a href="${productHref(slug)}">${contentEscape(product.name)}</a></h3>
+        <h3><a href="${href}"${tabAttr}>${contentEscape(product.name)}</a></h3>
         <div class="price-row">
           <span class="price">${formatBouquetPrice(product.price)}</span>
           ${hasCompare ? `<span class="old-price">${formatPKR(product.comparePrice)}</span>` : ""}
         </div>
-        <a class="btn btn-whatsapp card-button" href="${productHref(slug)}"><span class="material-symbols-outlined">shopping_bag</span>Customize &amp; Order</a>
+        <a class="btn btn-whatsapp card-button" href="${href}"${tabAttr}><span class="material-symbols-outlined">shopping_bag</span>Customize &amp; Order</a>
       </div>
     </article>`;
   };
@@ -418,103 +441,124 @@ onReady(() => {
     }
   } catch {}
 
-  // Render Featured Categories on Home & Categories directory
-  const categoryGridHosts = document.querySelectorAll("[data-categories-grid]");
-  if (categoryGridHosts.length) {
-    categoryGridHosts.forEach((host) => {
-      const detailed = host.dataset.categoriesGrid === "detailed";
-      host.innerHTML = DEFAULT_CATEGORIES.filter((item) => item.enabled)
-        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
-        .map((category) => {
-          const count = visibleProducts.filter(
-            (product) =>
-              (product.categorySlug || categorySlugFromName(product.category)) ===
-              category.slug,
-          ).length;
-          return `<a class="category-card" href="${categoryHref(category.slug)}">
-            <div class="category-card-media">
-              <img src="${contentEscape(category.image)}" alt="${contentEscape(category.name)}" loading="lazy" decoding="async">
-              <span class="category-card-badge">${contentEscape(category.badge || `${count} Styles`)}</span>
-            </div>
-            <div class="category-card-body">
-              <h3>${contentEscape(category.name)}</h3>
-              <p>${contentEscape(detailed ? category.description : category.tagline)}</p>
-              <div class="category-card-meta">
-                <span class="category-price">From ${formatPKR(category.startingPrice)} · ${count} bouquet${count === 1 ? "" : "s"}</span>
-                <span class="category-card-cta">Explore <span class="material-symbols-outlined">arrow_forward</span></span>
-              </div>
-            </div>
-          </a>`;
-        })
-        .join("");
-    });
+  // Homepage Continuous Right-to-Left Featured Product Marquee
+  const featuredMarqueeTrack = document.querySelector("[data-featured-marquee]");
+  if (featuredMarqueeTrack) {
+    const featuredList = visibleProducts.filter((item) => item.featured);
+    const displayList = featuredList.length >= 4 ? featuredList : visibleProducts;
+    const primaryCards = displayList
+      .map((item) => renderProductCardHtml(item, { marquee: true, clone: false }))
+      .join("");
+    const cloneCards = displayList
+      .map((item) => renderProductCardHtml(item, { marquee: true, clone: true }))
+      .join("");
+    featuredMarqueeTrack.innerHTML = `<div class="featured-marquee-group">${primaryCards}</div><div class="featured-marquee-group marquee-clone" aria-hidden="true">${cloneCards}</div>`;
   }
 
-  // Dynamic Category Page (`category.html?slug=...` or `/category/:slug`)
-  if (isRoute("category")) {
-    const activeCategory = getCategoryBySlug(categorySlug);
-    const titleEl = document.querySelector("[data-category-title]");
-    const descEl = document.querySelector("[data-category-description]");
-    const eyebrowEl = document.querySelector("[data-category-eyebrow]");
-    const crumbEl = document.querySelector("[data-category-breadcrumb]");
-    const switcherEl = document.querySelector("[data-category-switcher]");
+  // Unified Product Catalog Page (`/product` and `/product/<category-slug>`)
+  const storefrontGrid = document.querySelector("[data-storefront-grid]");
+  if (isRoute("product") && storefrontGrid) {
+    const titleEl = document.querySelector("[data-catalog-title]");
+    const descEl = document.querySelector("[data-catalog-description]");
+    const eyebrowEl = document.querySelector("[data-catalog-eyebrow]");
+    const crumbSep = document.querySelector("[data-catalog-crumb-sep]");
+    const crumbEl = document.querySelector("[data-catalog-breadcrumb]");
+    const switcherEl = document.querySelector("[data-catalog-switcher]");
     const denomWrap = document.querySelector("[data-denomination-filter-wrap]");
     const denomButtons = [...document.querySelectorAll("[data-denom-filter]")];
     const priceSelect = document.querySelector("[data-price-filter]");
     const sortSelect = document.querySelector("[data-sort-filter]");
-    const gridEl = document.querySelector("[data-category-grid]");
-    const countEl = document.querySelector("[data-category-count]");
-    const emptyEl = document.querySelector("[data-category-empty]");
+    const countEl = document.querySelector("[data-catalog-count]");
+    const emptyEl = document.querySelector("[data-catalog-empty]");
+    const searchInputs = [...document.querySelectorAll("[data-search-products]")];
 
-    if (activeCategory) {
-      document.title = `${activeCategory.name} in Karachi | ${STORE_BRAND.name}`;
-      setNamedMeta("description", activeCategory.description);
-      setPropertyMeta("og:title", `${activeCategory.name} | ${STORE_BRAND.name}`);
-      setPropertyMeta("og:description", activeCategory.description);
-      setCanonical(absoluteUrl(`/category/${activeCategory.slug}`));
-      if (titleEl) titleEl.textContent = activeCategory.name;
-      if (descEl) descEl.textContent = activeCategory.description;
-      if (eyebrowEl) eyebrowEl.textContent = activeCategory.badge || "Karachi Bouquet Collection";
-      if (crumbEl) crumbEl.textContent = activeCategory.name;
-    } else {
-      if (titleEl) titleEl.textContent = "All Bouquet Categories";
-      if (descEl) {
-        descEl.textContent =
-          "Browse handcrafted PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Snack Bouquets, and bespoke Karachi gifts.";
-      }
-      if (crumbEl) crumbEl.textContent = "All Bouquets";
-    }
-
-    if (switcherEl) {
-      switcherEl.innerHTML = [
-        `<a class="filter-btn ${!activeCategory ? "active" : ""}" href="/category">All Bouquets</a>`,
-        ...DEFAULT_CATEGORIES.filter((c) => c.enabled).map(
-          (cat) =>
-            `<a class="filter-btn ${activeCategory?.slug === cat.slug ? "active" : ""}" href="${categoryHref(cat.slug)}">${contentEscape(cat.name)}</a>`,
-        ),
-      ].join("");
-    }
-
-    const baseCategoryProducts = activeCategory
-      ? visibleProducts.filter(
-          (item) =>
-            (item.categorySlug || categorySlugFromName(item.category)) ===
-            activeCategory.slug,
-        )
-      : visibleProducts;
-
-    const supportsDenominationFilter = baseCategoryProducts.some(
-      (item) => Array.isArray(item.denominations) && item.denominations.length > 0,
-    );
-    if (denomWrap) denomWrap.hidden = !supportsDenominationFilter;
-
+    let activeCatSlug = getCategoryBySlug(categorySlug)?.slug || "all";
     let activeDenom = "all";
     let activePriceBand = "all";
     let activeSort = "featured";
+    let searchTerm = (searchParams.get("q") || "").trim().toLowerCase();
 
-    const renderCategoryProducts = () => {
-      if (!gridEl) return;
-      let filtered = [...baseCategoryProducts];
+    searchInputs.forEach((input) => {
+      if (searchTerm) input.value = searchTerm;
+    });
+
+    const renderCatalogHeader = () => {
+      const activeCategory =
+        activeCatSlug !== "all" ? getCategoryBySlug(activeCatSlug) : null;
+      if (activeCategory) {
+        document.title = `${activeCategory.name} in Karachi | ${STORE_BRAND.name}`;
+        setNamedMeta("description", activeCategory.description);
+        setPropertyMeta("og:title", `${activeCategory.name} | ${STORE_BRAND.name}`);
+        setPropertyMeta("og:description", activeCategory.description);
+        setCanonical(absoluteUrl(categoryProductHref(activeCategory.slug)));
+        if (titleEl) titleEl.textContent = activeCategory.name;
+        if (descEl) descEl.textContent = activeCategory.description;
+        if (eyebrowEl) {
+          eyebrowEl.innerHTML = `<span class="material-symbols-outlined">local_florist</span>${contentEscape(activeCategory.badge || "Karachi Bouquet Collection")}`;
+        }
+        if (crumbSep) crumbSep.hidden = false;
+        if (crumbEl) {
+          crumbEl.hidden = false;
+          crumbEl.textContent = activeCategory.name;
+        }
+      } else {
+        document.title = `Product | Money, Chocolate & Snack Bouquets | ${STORE_BRAND.name}`;
+        setNamedMeta(
+          "description",
+          "Explore Karachi Bouquet products—PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Gourmet Snack Bouquets, and custom celebration hampers delivered across Karachi.",
+        );
+        setCanonical(absoluteUrl("/product"));
+        if (titleEl) titleEl.textContent = "Handcrafted Bouquets & Custom Gifts";
+        if (descEl) {
+          descEl.textContent =
+            "Filter PKR money bouquets, Ferrero Rocher chocolate arrangements, gourmet snack bouquets, and bespoke occasion hampers with same-day Karachi delivery.";
+        }
+        if (eyebrowEl) {
+          eyebrowEl.innerHTML =
+            '<span class="material-symbols-outlined">local_florist</span>Karachi Bouquet Catalog';
+        }
+        if (crumbSep) crumbSep.hidden = true;
+        if (crumbEl) {
+          crumbEl.hidden = true;
+          crumbEl.textContent = "";
+        }
+      }
+
+      if (switcherEl) {
+        switcherEl.innerHTML = [
+          `<a class="filter-btn ${activeCatSlug === "all" ? "active" : ""}" href="/product" data-filter="all">All Products</a>`,
+          ...DEFAULT_CATEGORIES.filter((c) => c.enabled)
+            .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+            .map(
+              (cat) =>
+                `<a class="filter-btn ${activeCatSlug === cat.slug ? "active" : ""}" href="${categoryProductHref(cat.slug)}" data-filter="${contentEscape(cat.slug)}">${contentEscape(cat.name)}</a>`,
+            ),
+        ].join("");
+      }
+    };
+
+    const renderCatalogProducts = () => {
+      const categoryScoped =
+        activeCatSlug === "all"
+          ? visibleProducts
+          : visibleProducts.filter(
+              (item) =>
+                (item.categorySlug || categorySlugFromName(item.category)) ===
+                activeCatSlug,
+            );
+
+      const supportsDenoms = categoryScoped.some(
+        (item) => Array.isArray(item.denominations) && item.denominations.length > 0,
+      );
+      if (denomWrap) denomWrap.hidden = !supportsDenoms;
+      if (!supportsDenoms && activeDenom !== "all") {
+        activeDenom = "all";
+        denomButtons.forEach((b) =>
+          b.classList.toggle("active", b.dataset.denomFilter === "all"),
+        );
+      }
+
+      let filtered = [...categoryScoped];
 
       if (activeDenom !== "all") {
         const denomNum = Number(activeDenom);
@@ -535,137 +579,99 @@ onReady(() => {
         filtered = filtered.filter((item) => Number(item.price) > 10000);
       }
 
+      if (searchTerm) {
+        filtered = filtered.filter((item) => {
+          const haystack = [
+            item.name,
+            item.category,
+            item.categorySlug,
+            item.badge,
+            item.sku,
+            (item.denominations || []).join(" "),
+          ]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(searchTerm);
+        });
+      }
+
       if (activeSort === "price-asc") {
         filtered.sort((a, b) => Number(a.price) - Number(b.price));
       } else if (activeSort === "price-desc") {
         filtered.sort((a, b) => Number(b.price) - Number(a.price));
       } else {
-        filtered.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+        filtered.sort(
+          (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)),
+        );
       }
 
-      gridEl.innerHTML = filtered.map(renderProductCardHtml).join("");
+      storefrontGrid.innerHTML = filtered
+        .map((item) => renderProductCardHtml(item))
+        .join("");
       if (countEl) {
-        countEl.textContent = `${filtered.length} bouquet${filtered.length === 1 ? "" : "s"} found`;
+        countEl.textContent = `${filtered.length} product${filtered.length === 1 ? "" : "s"} found`;
       }
       if (emptyEl) emptyEl.hidden = filtered.length > 0;
     };
+
+    switcherEl?.addEventListener("click", (event) => {
+      const link = event.target.closest("[data-filter]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      activeCatSlug = link.dataset.filter || "all";
+      const nextUrl =
+        activeCatSlug === "all" ? "/product" : categoryProductHref(activeCatSlug);
+      if (window.location.pathname !== nextUrl) {
+        window.history.pushState({ category: activeCatSlug }, "", nextUrl);
+      }
+      renderCatalogHeader();
+      renderCatalogProducts();
+    });
+
+    window.addEventListener("popstate", () => {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const poppedSlug =
+        parts[0]?.toLowerCase() === "product" && parts[1]
+          ? decodeURIComponent(parts[1]).replace(/\.html$/i, "")
+          : "";
+      activeCatSlug = getCategoryBySlug(poppedSlug)?.slug || "all";
+      renderCatalogHeader();
+      renderCatalogProducts();
+    });
 
     denomButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         denomButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeDenom = btn.dataset.denomFilter || "all";
-        renderCategoryProducts();
+        renderCatalogProducts();
       });
     });
+
     priceSelect?.addEventListener("change", () => {
       activePriceBand = priceSelect.value || "all";
-      renderCategoryProducts();
+      renderCatalogProducts();
     });
+
     sortSelect?.addEventListener("change", () => {
       activeSort = sortSelect.value || "featured";
-      renderCategoryProducts();
+      renderCatalogProducts();
     });
 
-    renderCategoryProducts();
-  }
-
-  // Homepage Best-Selling Bouquets Grid (sync with catalog / admin inventory)
-  const bestSellersGrid = document.querySelector("[data-bestsellers-grid]");
-  if (bestSellersGrid) {
-    const featuredList = visibleProducts.filter((item) => item.featured);
-    const displayList = featuredList.length ? featuredList : visibleProducts.slice(0, 6);
-    bestSellersGrid.innerHTML = displayList.map(renderProductCardHtml).join("");
-  }
-
-  // All Products Page (`products.html`)
-  const storefrontGrid = document.querySelector("[data-storefront-grid]");
-  if (storefrontGrid) {
-    if (visibleProducts.length) {
-      storefrontGrid.innerHTML = visibleProducts.map(renderProductCardHtml).join("");
-    } else {
-      storefrontGrid.innerHTML =
-        '<div class="storefront-empty"><span class="material-symbols-outlined">inventory_2</span><h2>No bouquets added yet</h2><p>New Karachi Bouquet arrangements are being prepared.</p></div>';
-    }
-  }
-
-  // Homepage Visual Gallery
-  const gallerySection = document.querySelector("[data-product-gallery]");
-  if (gallerySection) {
-    gallerySection.id = "product-gallery";
-    const grid = gallerySection.querySelector("[data-gallery-grid]");
-    const empty = gallerySection.querySelector("[data-gallery-empty]");
-    const previous = gallerySection.querySelector("[data-gallery-prev]");
-    const next = gallerySection.querySelector("[data-gallery-next]");
-    const pageLabel = gallerySection.querySelector("[data-gallery-page]");
-
-    let galleryImages = visibleProducts.flatMap((product) => {
-      const list = [
-        product.image && {
-          url: product.image,
-          alt: product.imageAlt || product.name,
-          slug: `${product.slug}-main`,
-        },
-        ...(Array.isArray(product.gallery) ? product.gallery : []).map(
-          (url, index) => ({
-            url,
-            alt: `${product.name} view ${index + 1}`,
-            slug: `${product.slug}-${index + 1}`,
-          }),
-        ),
-      ].filter(Boolean);
-      return list.map((img) => ({
-        ...img,
-        productName: product.name,
-        productSlug: product.slug || product.id,
-      }));
+    searchInputs.forEach((input) => {
+      input.addEventListener("input", () => {
+        searchTerm = input.value.trim().toLowerCase();
+        searchInputs.forEach((other) => {
+          if (other !== input) other.value = input.value;
+        });
+        renderCatalogProducts();
+      });
     });
 
-    const seenUrls = new Set();
-    galleryImages = galleryImages.filter((img) => {
-      if (!img.url || seenUrls.has(img.url)) return false;
-      seenUrls.add(img.url);
-      return true;
-    });
-
-    let galleryPage = 0;
-    const pageSize = () => (innerWidth <= 700 ? 4 : innerWidth <= 1050 ? 6 : 8);
-    const renderGallery = () => {
-      const size = pageSize();
-      const pages = Math.max(1, Math.ceil(galleryImages.length / size));
-      galleryPage = Math.min(galleryPage, pages - 1);
-      const items = galleryImages.slice(
-        galleryPage * size,
-        (galleryPage + 1) * size,
-      );
-      grid.innerHTML = items
-        .map(
-          (image) =>
-            `<a class="product-gallery-item" href="${image.productSlug ? productHref(image.productSlug) : "/products"}" data-image-slug="${contentEscape(image.slug || "")}"><img src="${contentEscape(image.url)}" alt="${contentEscape(image.alt || image.productName)}" loading="lazy"><span>${contentEscape(image.productName)}</span></a>`,
-        )
-        .join("");
-      empty.hidden = galleryImages.length > 0;
-      grid.hidden = !galleryImages.length;
-      pageLabel.textContent = `${galleryPage + 1} / ${pages}`;
-      previous.disabled = galleryPage === 0;
-      next.disabled = galleryPage >= pages - 1;
-      gallerySection.classList.toggle("single-page", pages === 1);
-    };
-    previous?.addEventListener("click", () => {
-      galleryPage = Math.max(0, galleryPage - 1);
-      renderGallery();
-    });
-    next?.addEventListener("click", () => {
-      const pages = Math.max(1, Math.ceil(galleryImages.length / pageSize()));
-      galleryPage = Math.min(pages - 1, galleryPage + 1);
-      renderGallery();
-    });
-    let galleryResizeTimer;
-    addEventListener("resize", () => {
-      clearTimeout(galleryResizeTimer);
-      galleryResizeTimer = setTimeout(renderGallery, 120);
-    });
-    renderGallery();
+    renderCatalogHeader();
+    renderCatalogProducts();
   }
 
   // Blog List & Blog Detail
@@ -812,8 +818,8 @@ onReady(() => {
     }
   } catch {}
 
-  // Product Detail Page (`product.html?slug=...`, `?product=...`, or `/products/:slug`)
-  if (isRoute("product")) {
+  // Product Detail Page (`/product/<category-slug>/<item-slug>` or `product-detail.html?slug=...`)
+  if (isRoute("product-detail")) {
     const product =
       managedInventory.find(
         (item) => item.slug === productSlug || item.id === productSlug,
@@ -822,7 +828,7 @@ onReady(() => {
     if (product) {
       const catSlug =
         product.categorySlug || categorySlugFromName(product.category);
-      const canonicalUrl = absoluteUrl(prettyProductPath(product.slug));
+      const canonicalUrl = absoluteUrl(productHref(product));
 
       document.title =
         product.seoTitle || `${product.name} | ${STORE_BRAND.name}`;
@@ -847,15 +853,17 @@ onReady(() => {
       setNamedMeta("twitter:description", metaDesc);
       setNamedMeta("twitter:image", absoluteUrl(product.image));
 
-      // Breadcrumb: Home > Category > Product
+      // Breadcrumb: Home > Product > Category > Item
       const breadcrumb = document.querySelector(".breadcrumb");
-      const breadcrumbLinks = breadcrumb?.querySelectorAll("a");
-      const breadcrumbCurrent = breadcrumb?.querySelector(
-        ":scope > span:last-child",
+      const breadcrumbCategory = breadcrumb?.querySelector(
+        "[data-breadcrumb-category]",
       );
-      if (breadcrumbLinks?.[1]) {
-        breadcrumbLinks[1].textContent = product.category || "Categories";
-        breadcrumbLinks[1].href = categoryHref(catSlug);
+      const breadcrumbCurrent = breadcrumb?.querySelector(
+        "[data-breadcrumb-current], :scope > span:last-child",
+      );
+      if (breadcrumbCategory) {
+        breadcrumbCategory.textContent = product.category || "Bouquets";
+        breadcrumbCategory.href = categoryProductHref(catSlug);
       }
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = product.name;
 
@@ -991,7 +999,7 @@ onReady(() => {
         recommendRow.innerHTML = related
           .map(
             (item) =>
-              `<a class="mini-product" href="${productHref(item.slug)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
+              `<a class="mini-product" href="${productHref(item)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
           )
           .join("");
         const recommendationCopy = recommendRow
@@ -1012,7 +1020,7 @@ onReady(() => {
           favorite.addEventListener("click", async () => {
             const session = await window.KarachiBouquetDB.session();
             if (!session) {
-              location.href = `/auth?next=product&slug=${encodeURIComponent(product.slug)}`;
+              location.href = `/auth?next=product&category=${encodeURIComponent(catSlug)}&slug=${encodeURIComponent(product.slug)}`;
               return;
             }
             const { error } = await window.KarachiBouquetDB.client
@@ -1362,10 +1370,16 @@ onReady(() => {
                 {
                   "@type": "ListItem",
                   position: 2,
-                  name: product.category,
-                  item: absoluteUrl(`/category/${catSlug}`),
+                  name: "Product",
+                  item: absoluteUrl("/product"),
                 },
-                { "@type": "ListItem", position: 3, name: product.name },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: product.category,
+                  item: absoluteUrl(categoryProductHref(catSlug)),
+                },
+                { "@type": "ListItem", position: 4, name: product.name },
               ],
             },
           ],
@@ -1415,7 +1429,7 @@ onReady(() => {
               event.preventDefault();
               const session = await window.KarachiBouquetDB.session();
               if (!session) {
-                location.href = `/auth?next=product&slug=${encodeURIComponent(product.slug)}`;
+                location.href = `/auth?next=product&category=${encodeURIComponent(catSlug)}&slug=${encodeURIComponent(product.slug)}`;
                 return;
               }
               const values = new FormData(event.currentTarget);
@@ -1607,49 +1621,6 @@ onReady(() => {
       .forEach((item) => item.classList.remove("active"));
     thumb.classList.add("active");
   });
-
-  // Products catalog filter & search (`products.html`)
-  const filterButtons = document.querySelectorAll("[data-filter]");
-  const productCards = [...document.querySelectorAll("[data-storefront-grid] [data-product-card]")];
-  let activeFilter = "all";
-  let searchTerm = (searchParams.get("q") || "").trim().toLowerCase();
-
-  const updateProductVisibility = () => {
-    productCards.forEach((card) => {
-      const categories = (card.dataset.category || "").split(" ");
-      const title = card.querySelector("h3")?.textContent.toLowerCase() || "";
-      const badge =
-        card.querySelector(".product-badge")?.textContent.toLowerCase() || "";
-      const matchesSearch =
-        !searchTerm ||
-        title.includes(searchTerm) ||
-        categories.some((cat) => cat.includes(searchTerm)) ||
-        badge.includes(searchTerm);
-      const visible =
-        (activeFilter === "all" || categories.includes(activeFilter)) &&
-        matchesSearch;
-      card.style.display = visible ? "" : "none";
-    });
-  };
-
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      filterButtons.forEach((item) => item.classList.remove("active"));
-      button.classList.add("active");
-      activeFilter = button.dataset.filter;
-      updateProductVisibility();
-    });
-  });
-
-  document.querySelectorAll("[data-search-products]").forEach((input) => {
-    if (searchTerm) input.value = searchTerm;
-    input.addEventListener("input", () => {
-      searchTerm = input.value.trim().toLowerCase();
-      updateProductVisibility();
-    });
-  });
-
-  if (productCards.length) updateProductVisibility();
 
   // Contact form -> WhatsApp
   document.querySelectorAll("[data-contact-form]").forEach((form) => {

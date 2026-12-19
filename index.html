@@ -26,14 +26,13 @@
         <button class="mobile-nav-button" type="button" aria-label="Open menu" aria-expanded="false" data-menu-button>
           <span class="material-symbols-outlined">menu</span>
         </button>
-        <a class="brand" href="index.html">Karachi <span class="brand-accent">Bouquet</span></a>
+        <a class="brand" href="/">Karachi <span class="brand-accent">Bouquet</span></a>
         <nav class="nav-links" aria-label="Main navigation">
-          <a href="index.html" data-page-link="home">Home</a>
-          <a href="categories.html" data-page-link="categories">Categories</a>
-          <a href="products.html" data-page-link="products">All Bouquets</a>
-          <a href="blog.html" data-page-link="blog">Journal</a>
-          <a href="about.html" data-page-link="about">About</a>
-          <a href="contact.html" data-page-link="contact">Contact</a>
+          <a href="/" data-page-link="home">Home</a>
+          <a href="/product" data-page-link="product">Product</a>
+          <a href="/blog" data-page-link="blog">Blog</a>
+          <a href="/about" data-page-link="about">About</a>
+          <a href="/contact" data-page-link="contact">Contact</a>
         </nav>
         <div class="nav-actions">
           <div class="search">
@@ -41,131 +40,74 @@
             <input type="search" placeholder="Search bouquets...">
           </div>
           <a class="btn btn-primary" href="#" data-whatsapp data-item="custom Karachi Bouquet order">Order on WhatsApp</a>
-          <button class="icon-button" type="button" aria-label="Search" onclick="location.href='products.html'">
+          <button class="icon-button" type="button" aria-label="Search" onclick="location.href='/product'">
             <span class="material-symbols-outlined">search</span>
           </button>
         </div>
       </div>
       <div class="mobile-panel" data-mobile-panel>
         <nav aria-label="Mobile navigation">
-          <a href="index.html" data-page-link="home">Home</a>
-          <a href="categories.html" data-page-link="categories">Categories</a>
-          <a href="products.html" data-page-link="products">All Bouquets</a>
-          <a href="blog.html" data-page-link="blog">Journal</a>
-          <a href="about.html" data-page-link="about">About</a>
-          <a href="contact.html" data-page-link="contact">Contact</a>
+          <a href="/" data-page-link="home">Home</a>
+          <a href="/product" data-page-link="product">Product</a>
+          <a href="/blog" data-page-link="blog">Blog</a>
+          <a href="/about" data-page-link="about">About</a>
+          <a href="/contact" data-page-link="contact">Contact</a>
           <a class="btn btn-primary" href="#" data-whatsapp data-item="custom Karachi Bouquet order">Order on WhatsApp</a>
         </nav>
       </div>
     </header>
 
     <main>
-      <section class="hero" data-hero-slider>
-        <div class="hero-slides" aria-hidden="true">
-          <img class="hero-slide active" src="/images/hero-karachi-bouquet.jpg" alt="" fetchpriority="high" decoding="async">
-          <img class="hero-slide" src="/images/chocolate-bouquet-ferrero.jpg" alt="" loading="lazy" decoding="async">
-          <img class="hero-slide" src="/images/custom-gift-hamper.jpg" alt="" loading="lazy" decoding="async">
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="container hero-inner">
-          <div class="hero-content">
-            <span class="eyebrow">Karachi's Luxury Gifting Atelier</span>
-            <h1>Money, Chocolate &amp; Snack Bouquets Delivered Fresh in Karachi</h1>
-            <p>Crisp Pakistani Rupee cash bouquets, imported Ferrero Rocher rose arrangements, loaded snack bouquets, and bespoke Eid &amp; wedding hampers—crafted by hand and delivered same-day across Karachi.</p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="categories.html">Explore Categories</a>
-              <a class="btn btn-whatsapp" href="#" data-whatsapp data-item="same-day Karachi Bouquet order">
-                <span class="material-symbols-outlined">chat</span>
-                Order on WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
-        <div class="hero-dots" aria-label="Hero slides">
-          <button class="active" type="button" data-hero-dot="0" aria-label="Show slide 1"></button>
-          <button type="button" data-hero-dot="1" aria-label="Show slide 2"></button>
-          <button type="button" data-hero-dot="2" aria-label="Show slide 3"></button>
-        </div>
-      </section>
-
-      <section class="section-tight section-soft">
-        <div class="container trust-row">
-          <div class="trust-item">
-            <div class="trust-icon"><span class="material-symbols-outlined">payments</span></div>
-            <div><strong>100% Crisp PKR Notes</strong><span>Zero glue or tape directly on currency notes</span></div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-icon"><span class="material-symbols-outlined">local_shipping</span></div>
-            <div><strong>Same-Day Karachi Delivery</strong><span>DHA, Clifton, PECHS, Gulshan &amp; North Nazimabad</span></div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-icon"><span class="material-symbols-outlined">redeem</span></div>
-            <div><strong>Complimentary Gift Card</strong><span>Personalized message card &amp; live WhatsApp photo</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="categories">
+      <section class="hero-band">
         <div class="container">
-          <div class="section-heading featured-heading">
-            <div>
-              <span class="eyebrow">Shop by Collection</span>
-              <h2 data-home-heading="categoriesHeading">Featured Bouquet Categories</h2>
-              <p>Choose your gifting style—each arrangement is handcrafted fresh to order in Karachi</p>
+          <div class="hero-card" data-hero-slider>
+            <div class="hero-copy">
+              <span class="eyebrow">Karachi's Handcrafted Gifting Studio</span>
+              <h1>Money, Chocolate &amp; Snack Bouquets Delivered Fresh in Karachi</h1>
+              <p>Crisp Pakistani Rupee cash bouquets, Ferrero Rocher rose arrangements, loaded snack bouquets, and bespoke celebration hampers—crafted to order with same-day Karachi delivery.</p>
+              <div class="hero-actions">
+                <a class="btn btn-gold" href="/product">Explore Products</a>
+                <a class="btn btn-whatsapp" href="#" data-whatsapp data-item="same-day Karachi Bouquet order">
+                  <span class="material-symbols-outlined">chat</span>
+                  Order on WhatsApp
+                </a>
+              </div>
             </div>
-            <a class="inline-link" href="categories.html">View All Categories <span class="material-symbols-outlined">arrow_forward</span></a>
-          </div>
-          <div class="category-showcase-grid" data-categories-grid="compact">
-            <a class="category-card" href="category.html?slug=money-bouquets">
-              <div class="category-card-media"><img src="/images/money-bouquet-royal.jpg" alt="Money Bouquets" loading="lazy"><span class="category-card-badge">Most Popular</span></div>
-              <div class="category-card-body"><h3>Money Bouquets</h3><p>Crisp PKR notes folded into regal floral arrangements</p><div class="category-card-meta"><span class="category-price">From PKR 4,500</span><span class="category-card-cta">Explore <span class="material-symbols-outlined">arrow_forward</span></span></div></div>
-            </a>
-            <a class="category-card" href="category.html?slug=chocolate-bouquets">
-              <div class="category-card-media"><img src="/images/chocolate-bouquet-ferrero.jpg" alt="Chocolate Bouquets" loading="lazy"><span class="category-card-badge">Same-Day Karachi</span></div>
-              <div class="category-card-body"><h3>Chocolate Bouquets</h3><p>Ferrero Rocher, Lindt &amp; artisanal chocolate florals</p><div class="category-card-meta"><span class="category-price">From PKR 4,200</span><span class="category-card-cta">Explore <span class="material-symbols-outlined">arrow_forward</span></span></div></div>
-            </a>
-            <a class="category-card" href="category.html?slug=snack-bouquets">
-              <div class="category-card-media"><img src="/images/snack-bouquet-gourmet.jpg" alt="Snack Bouquets" loading="lazy"><span class="category-card-badge">Fan Favorite</span></div>
-              <div class="category-card-body"><h3>Snack Bouquets</h3><p>Curated crisps, hazelnut spreads &amp; gourmet midnight treats</p><div class="category-card-meta"><span class="category-price">From PKR 3,800</span><span class="category-card-cta">Explore <span class="material-symbols-outlined">arrow_forward</span></span></div></div>
-            </a>
-            <a class="category-card" href="category.html?slug=custom-gifts">
-              <div class="category-card-media"><img src="/images/custom-gift-hamper.jpg" alt="Custom & Occasion Gifts" loading="lazy"><span class="category-card-badge">Bespoke Atelier</span></div>
-              <div class="category-card-body"><h3>Custom &amp; Occasion Gifts</h3><p>Bespoke Eid, Mehndi, Nikah &amp; corporate gift hampers</p><div class="category-card-meta"><span class="category-price">From PKR 7,500</span><span class="category-card-cta">Explore <span class="material-symbols-outlined">arrow_forward</span></span></div></div>
-            </a>
+            <div class="hero-media">
+              <div class="hero-slides" aria-hidden="true">
+                <img class="hero-slide active" src="/images/hero-karachi-bouquet.jpg" alt="Royal emerald PKR money bouquet handcrafted in Karachi" fetchpriority="high" decoding="async">
+                <img class="hero-slide" src="/images/chocolate-bouquet-ferrero.jpg" alt="Ferrero Rocher and blush rose chocolate bouquet" loading="lazy" decoding="async">
+                <img class="hero-slide" src="/images/custom-gift-hamper.jpg" alt="Emerald heritage luxury occasion gift hamper" loading="lazy" decoding="async">
+              </div>
+              <div class="hero-dots" aria-label="Featured studio slides">
+                <button class="active" type="button" data-hero-dot="0" aria-label="Show slide 1"></button>
+                <button type="button" data-hero-dot="1" aria-label="Show slide 2"></button>
+                <button type="button" data-hero-dot="2" aria-label="Show slide 3"></button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="section section-soft">
+      <section class="section" id="featured-product">
         <div class="container">
           <div class="section-heading featured-heading">
             <div>
               <span class="eyebrow">Karachi Favorites</span>
-              <h2 data-home-heading="featuredHeading">Best-Selling Bouquets</h2>
+              <h2 data-home-heading="featuredHeading">Featured Product</h2>
               <p>Customize PKR note denominations, chocolate counts, and gift cards directly before WhatsApp checkout</p>
             </div>
-            <a class="inline-link" href="products.html">View All Bouquets <span class="material-symbols-outlined">arrow_forward</span></a>
+            <a class="inline-link" href="/product">View All Products <span class="material-symbols-outlined">arrow_forward</span></a>
           </div>
-          <div class="product-grid" data-bestsellers-grid></div>
+          <div class="home-collection-chips" aria-label="Browse product types">
+            <a class="pkr-pill" href="/product/money-bouquets">Money Bouquets</a>
+            <a class="pkr-pill" href="/product/chocolate-bouquets">Chocolate Bouquets</a>
+            <a class="pkr-pill" href="/product/snack-bouquets">Snack Bouquets</a>
+            <a class="pkr-pill" href="/product/custom-gifts">Custom &amp; Occasion Gifts</a>
+          </div>
         </div>
-      </section>
-
-      <section class="section product-gallery-section" data-product-gallery>
-        <div class="container">
-          <div class="gallery-section-heading">
-            <div>
-              <span class="eyebrow">Recent Studio Creations</span>
-              <h2>Karachi Bouquet Lookbook</h2>
-              <p>Real-feel floral wrapping in deep forest emerald, antique gold, and blush rose tones.</p>
-            </div>
-            <div class="gallery-controls" aria-label="Product gallery controls">
-              <button type="button" data-gallery-prev aria-label="Previous gallery images"><span class="material-symbols-outlined">arrow_back</span></button>
-              <span data-gallery-page>1 / 1</span>
-              <button type="button" data-gallery-next aria-label="Next gallery images"><span class="material-symbols-outlined">arrow_forward</span></button>
-            </div>
-          </div>
-          <div class="product-gallery-grid" data-gallery-grid></div>
-          <p class="gallery-empty" data-gallery-empty hidden>No gallery images available yet.</p>
+        <div class="featured-marquee" aria-label="Featured Product showcase">
+          <div class="featured-marquee-track" data-featured-marquee></div>
         </div>
       </section>
 
@@ -176,7 +118,7 @@
             <div class="benefit"><span class="material-symbols-outlined">verified</span><div><strong>Crisp &amp; Protected Banknotes</strong><span>Every PKR note is placed inside clear protective sleeves—never glued or taped—so 100% of the cash stays spendable.</span></div></div>
             <div class="benefit"><span class="material-symbols-outlined">photo_camera</span><div><strong>Pre-Dispatch Photo Approval</strong><span>Receive a clear WhatsApp photo of your finished bouquet and greeting card before our Karachi rider leaves.</span></div></div>
             <div class="benefit"><span class="material-symbols-outlined">schedule</span><div><strong>Same-Day &amp; Midnight Slots</strong><span>Express delivery across DHA, Clifton, PECHS, Gulshan, Johar, North Nazimabad, and scheduled Bahria Town runs.</span></div></div>
-            <div class="benefit"><span class="material-symbols-outlined">account_balance</span><div><strong>Flexible PKR Payments</strong><span>Pay via Cash on Delivery in Karachi, Meezan/HBL Bank Transfer (IBFT), JazzCash, EasyPaisa, or SadaPay.</span></div></div>
+            <div class="benefit"><span class="material-symbols-outlined">redeem</span><div><strong>Complimentary Gift Card</strong><span>Every order includes a wax-sealed Karachi Bouquet message card personalized with your celebration note.</span></div></div>
           </div>
         </div>
       </section>
@@ -185,7 +127,7 @@
         <div class="container">
           <h2 class="section-title" data-home-heading="stepsHeading" style="text-align:center; margin-bottom:34px;">How Ordering Works</h2>
           <div class="steps">
-            <div class="step"><div class="step-number">1</div><div><h3>Pick Your Bouquet</h3><p>Browse Money, Chocolate, Snack, or Custom Gift categories and choose your favorite wrapping style.</p></div></div>
+            <div class="step"><div class="step-number">1</div><div><h3>Pick Your Bouquet</h3><p>Explore Money, Chocolate, Snack, or Custom Gift bouquets in our Product catalog and pick your preferred wrap style.</p></div></div>
             <div class="step"><div class="step-number">2</div><div><h3>Customize Notes &amp; Card</h3><p>Select your PKR denomination (50 to 5,000), chocolate count, Karachi delivery area, and gift card message.</p></div></div>
             <div class="step"><div class="step-number">3</div><div><h3>Confirm on WhatsApp</h3><p>Your complete itemized PKR order opens in WhatsApp—our florist confirms instantly and shares dispatch photos.</p></div></div>
           </div>
@@ -195,12 +137,18 @@
       <section class="section-tight order-preview-section">
         <div class="container conversion-preview-grid">
           <div>
-            <span class="eyebrow">Direct WhatsApp Checkout</span>
+            <span class="eyebrow">Direct WhatsApp Checkout &amp; PKR Payments</span>
             <h2>Every Bouquet Detail Ready in One WhatsApp Message</h2>
-            <p>No complicated checkout accounts needed. Pick your PKR note denomination, enter your recipient's Karachi address and card message, and send a clean, itemized order straight to our studio.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;">
+            <p>No complicated checkout accounts needed. Pick your PKR note denomination, enter your recipient's Karachi address and card message, and pay via Cash on Delivery, Meezan/HBL IBFT, JazzCash, EasyPaisa, or SadaPay.</p>
+            <div class="payment-row" style="justify-content:flex-start; margin-top:16px;">
+              <span class="payment-chip"><span class="material-symbols-outlined">local_shipping</span>Cash on Delivery</span>
+              <span class="payment-chip"><span class="material-symbols-outlined">account_balance</span>Meezan / HBL IBFT</span>
+              <span class="payment-chip"><span class="material-symbols-outlined">smartphone</span>JazzCash &amp; EasyPaisa</span>
+              <span class="payment-chip"><span class="material-symbols-outlined">credit_card</span>SadaPay / NayaPay</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:20px;">
               <a class="btn btn-whatsapp" href="#" data-whatsapp data-item="custom Karachi Bouquet order"><span class="material-symbols-outlined">chat</span>Start a Custom Order</a>
-              <a class="inline-link" href="categories.html" style="align-self:center;">Browse Categories <span class="material-symbols-outlined">arrow_forward</span></a>
+              <a class="inline-link" href="/payment" style="align-self:center;">View payment details <span class="material-symbols-outlined">arrow_forward</span></a>
             </div>
           </div>
           <div class="message-preview" aria-label="Example Karachi Bouquet WhatsApp order">
@@ -211,19 +159,6 @@
             <span>Area: DHA Phases 1–8 &amp; Clifton · Same-Day (6–10 PM)</span>
             <b>Total Payable: PKR 12,850 (IBFT / Bank Transfer)</b>
           </div>
-        </div>
-      </section>
-
-      <section class="section-tight section-soft">
-        <div class="container">
-          <p class="section-lede" style="text-align:center; font-size:13px; text-transform:uppercase; margin-bottom:12px;">Accepted PKR Payment Methods</p>
-          <div class="payment-row">
-            <span class="payment-chip"><span class="material-symbols-outlined">local_shipping</span>Cash on Delivery (Karachi)</span>
-            <span class="payment-chip"><span class="material-symbols-outlined">account_balance</span>Meezan / HBL Bank Transfer</span>
-            <span class="payment-chip"><span class="material-symbols-outlined">smartphone</span>JazzCash &amp; EasyPaisa</span>
-            <span class="payment-chip"><span class="material-symbols-outlined">credit_card</span>SadaPay / NayaPay</span>
-          </div>
-          <div class="payment-action"><a class="inline-link" href="payment.html">View bank &amp; wallet transfer details <span class="material-symbols-outlined">arrow_forward</span></a></div>
         </div>
       </section>
 
@@ -262,18 +197,18 @@
     <footer class="site-footer" id="contact">
       <div class="container footer-grid">
         <div><h3>Karachi Bouquet</h3><p>Karachi's handcrafted gifting studio for PKR Money Bouquets, Chocolate Bouquets, Snack Bouquets &amp; bespoke occasion hampers.</p><div class="socials"><a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">f</a><a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">ig</a><a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube">yt</a><a href="https://tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok">tt</a></div></div>
-        <div><h4>Shop Categories</h4><div class="footer-links"><a href="categories.html">All Categories</a><a href="category.html?slug=money-bouquets">Money Bouquets</a><a href="category.html?slug=chocolate-bouquets">Chocolate Bouquets</a><a href="category.html?slug=snack-bouquets">Snack Bouquets</a><a href="category.html?slug=custom-gifts">Custom Gifts</a></div></div>
-        <div><h4>Customer Care</h4><div class="footer-links"><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="payment.html">Payment Methods</a><a href="shipping-policy.html">Karachi Delivery</a><a href="return-policy.html">Replacement Policy</a></div></div>
+        <div><h4>Shop Products</h4><div class="footer-links"><a href="/product">Product Catalog</a><a href="/product/money-bouquets">Money Bouquets</a><a href="/product/chocolate-bouquets">Chocolate Bouquets</a><a href="/product/snack-bouquets">Snack Bouquets</a><a href="/product/custom-gifts">Custom Gifts</a></div></div>
+        <div><h4>Customer Care</h4><div class="footer-links"><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/payment">Payment Methods</a><a href="/shipping-policy">Karachi Delivery</a><a href="/return-policy">Replacement Policy</a></div></div>
         <div><h4>Order on WhatsApp</h4><p>Daily 10:00 AM – 11:00 PM PKT · Same-Day Karachi Dispatch</p><a class="btn btn-whatsapp card-button" href="#" data-whatsapp data-item="Karachi Bouquet order"><span class="material-symbols-outlined">chat</span>Chat on WhatsApp</a></div>
       </div>
       <div class="container footer-bottom"><span>&copy; 2026 Karachi Bouquet. Handcrafted Gifting in Karachi.</span><span>Karachi, Pakistan (PKR)</span></div>
     </footer>
 
     <nav class="bottom-nav" aria-label="Bottom navigation">
-      <a href="index.html" data-page-link="home"><span class="material-symbols-outlined">home</span>Home</a>
-      <a href="categories.html" data-page-link="categories"><span class="material-symbols-outlined">category</span>Categories</a>
-      <a href="products.html" data-page-link="products"><span class="material-symbols-outlined">local_florist</span>Bouquets</a>
-      <a href="contact.html" data-page-link="contact"><span class="material-symbols-outlined">chat</span>Order</a>
+      <a href="/" data-page-link="home"><span class="material-symbols-outlined">home</span>Home</a>
+      <a href="/product" data-page-link="product"><span class="material-symbols-outlined">local_florist</span>Product</a>
+      <a href="/blog" data-page-link="blog"><span class="material-symbols-outlined">menu_book</span>Blog</a>
+      <a href="/contact" data-page-link="contact"><span class="material-symbols-outlined">chat</span>Order</a>
     </nav>
   </div>
   <script type="module" src="script.js"></script>

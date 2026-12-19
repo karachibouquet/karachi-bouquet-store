@@ -8,10 +8,10 @@
 - **Tech Stack:** Vanilla HTML/CSS/ES Modules bundled via **Vite 7** (Multi-Page App), **Supabase JS (`@supabase/supabase-js`)** for live catalog/auth/orders/admin, deployed on **Vercel** (`dist/` output, clean URLs).
 
 ## Key Files & Structure
-- **Storefront Pages:** `index.html`, `categories.html`, `category.html`, `products.html`, `product.html`, `blog.html`, `blog-detail.html`, `about.html`, `contact.html`, `payment.html`, `shipping-policy.html`, `return-policy.html`, `privacy-policy.html`, `terms.html`, `auth.html`, `profile.html`, `404.html`
+- **Storefront Pages:** `index.html`, `product.html` (`/product` & `/product/<category-slug>`), `product-detail.html` (`/product/<category-slug>/<item-slug>`), `blog.html`, `blog-detail.html`, `about.html`, `contact.html`, `payment.html`, `shipping-policy.html`, `return-policy.html`, `privacy-policy.html`, `terms.html`, `auth.html`, `profile.html`, `404.html`
 - **Admin Dashboard:** `admin.html`, `admin.js`, `admin-pro.js`, `admin-content.js`, `admin-pages.js`, `admin-categories.js`, `admin-blog-editor.js`, `admin-blog-cover.js`, `admin-image-studio.js`, `admin-integrations.js`, `admin-safe-delete.js`
 - **Core Logic & Config:** `script.js`, `catalog.js`, `order-engine.js`, `store-config.js`, `theme-config.js`, `supabase-client.js`, `integrations.js`, `seo.config.js`, `vite.config.js`, `vercel.json`
-- **SEO Build Script:** `scripts/generate-seo.mjs` (runs automatically during `npm run build` to generate static SEO pages, JSON-LD, `sitemap.xml`, and `robots.txt`)
+- **SEO Build Script:** `scripts/generate-seo.mjs` (runs automatically during `npm run build` to generate static nested `/product/<category-slug>/<item-slug>` SEO pages, JSON-LD, `sitemap.xml`, and `robots.txt`)
 - **Database Schema:** `supabase/migrations/` (6 SQL migrations covering core schema, shared categories, image metadata, promotions/delivery, blog cover metadata, and integrations)
 
 ## Commands
@@ -27,5 +27,5 @@
 - `VITE_SUPABASE_PUBLISHABLE_KEY` (optional) — Supabase anon/publishable key
 
 ## Current State & Workflow Notes
-- Latest baseline commit: Vercel MPA storefront migration (`be540c1`).
+- Nested `/product/<category-slug>/<item-slug>` routing, unified `Roboto` typography with responsive `clamp()` headings, contained split hero, and continuous right-to-left `Featured Product` marquee.
 - Always commit and push changes to `origin/main` after each work session and update this file whenever major features, routes, or migrations are added.

@@ -80,8 +80,9 @@ function getPostAuthRedirect(role) {
   const params = new URLSearchParams(location.search);
   const next = params.get("next");
   const slug = params.get("slug") || params.get("product");
+  const category = params.get("category") || "money-bouquets";
   if (next === "product" && slug) {
-    return `/product?slug=${encodeURIComponent(slug)}`;
+    return `/product/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
   }
   if (next) {
     return next.endsWith(".html") || next.startsWith("/") ? next : `/${next}`;

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS } from "../catalog.js";
+import { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS, categorySlugFromName } from "../catalog.js";
 import { DEFAULT_BLOGS } from "../blog-catalog.js";
 import {
   PAGE_SEO,
@@ -93,13 +93,13 @@ async function improveHomepageSchema() {
   );
 }
 
-async function generateCategoryPages() {
-  const template = await readFile(join(outputDirectory, "category.html"), "utf8");
-  const directory = join(outputDirectory, "category");
+async function generateProductCategoryPages() {
+  const template = await readFile(join(outputDirectory, "product.html"), "utf8");
+  const directory = join(outputDirectory, "product");
   await mkdir(directory, { recursive: true });
 
   for (const category of DEFAULT_CATEGORIES.filter((item) => item.enabled)) {
-    const path = `/category/${category.slug}`;
+    const path = `/product/${category.slug}`;
     const canonical = absoluteUrl(path, siteUrl);
     const schema = {
       "@context": "https://schema.org",
@@ -119,8 +119,8 @@ async function generateCategoryPages() {
             {
               "@type": "ListItem",
               position: 2,
-              name: "Categories",
-              item: absoluteUrl("/categories", siteUrl),
+              name: "Product",
+              item: absoluteUrl("/product", siteUrl),
             },
             { "@type": "ListItem", position: 3, name: category.name },
           ],
@@ -138,12 +138,12 @@ async function generateCategoryPages() {
     };
     let html = replaceSeoHead(template, page, siteUrl)
       .replace(
-        /<h1[^>]*data-category-title[^>]*>[\s\S]*?<\/h1>/i,
-        `<h1 data-category-title>${escapeHtml(category.name)}</h1>`,
+        /<h1[^>]*data-catalog-title[^>]*>[\s\S]*?<\/h1>/i,
+        `<h1 data-catalog-title>${escapeHtml(category.name)}</h1>`,
       )
       .replace(
-        /<p[^>]*data-category-description[^>]*>[\s\S]*?<\/p>/i,
-        `<p data-category-description>${escapeHtml(category.description)}</p>`,
+        /<p[^>]*data-catalog-description[^>]*>[\s\S]*?<\/p>/i,
+        `<p data-catalog-description>${escapeHtml(category.description)}</p>`,
       );
     html = cleanInternalLinks(html);
     await writeFile(join(directory, `${category.slug}.html`), html);
@@ -151,14 +151,20 @@ async function generateCategoryPages() {
 }
 
 async function generateProductPages() {
-  const template = await readFile(join(outputDirectory, "product.html"), "utf8");
-  const directory = join(outputDirectory, "products");
-  await mkdir(directory, { recursive: true });
+  const template = await readFile(
+    join(outputDirectory, "product-detail.html"),
+    "utf8",
+  );
 
   for (const product of DEFAULT_PRODUCTS.filter(
     (item) => item.enabled && item.seoIndex,
   )) {
-    const path = `/products/${product.slug}`;
+    const catSlug =
+      product.categorySlug || categorySlugFromName(product.category);
+    const directory = join(outputDirectory, "product", catSlug);
+    await mkdir(directory, { recursive: true });
+
+    const path = `/product/${catSlug}/${product.slug}`;
     const canonical = absoluteUrl(path, siteUrl);
     const availability =
       Number(product.stock) > 0
@@ -193,10 +199,16 @@ async function generateProductPages() {
             {
               "@type": "ListItem",
               position: 2,
-              name: product.category,
-              item: absoluteUrl(`/category/${product.categorySlug}`, siteUrl),
+              name: "Product",
+              item: absoluteUrl("/product", siteUrl),
             },
-            { "@type": "ListItem", position: 3, name: product.name },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: product.category,
+              item: absoluteUrl(`/product/${catSlug}`, siteUrl),
+            },
+            { "@type": "ListItem", position: 4, name: product.name },
           ],
         },
       ],
@@ -216,6 +228,14 @@ async function generateProductPages() {
         escapeHtml(product.name),
       )
       .replaceAll("Royal Emerald Money & Red Rose Bouquet", escapeHtml(product.name))
+      .replace(
+        /<a[^>]*data-breadcrumb-category[^>]*>[\s\S]*?<\/a>/i,
+        `<a href="/product/${escapeHtml(catSlug)}" data-breadcrumb-category>${escapeHtml(product.category)}</a>`,
+      )
+      .replace(
+        /<span[^>]*data-breadcrumb-current[^>]*>[\s\S]*?<\/span>/i,
+        `<span data-breadcrumb-current>${escapeHtml(product.name)}</span>`,
+      )
       .replace(
         /<img\s+data-gallery-main[^>]*>/i,
         `<img data-gallery-main src="${escapeHtml(product.image)}" alt="${escapeHtml(product.imageAlt || product.name)}" width="1080" height="1080" fetchpriority="high" decoding="async">`,
@@ -265,7 +285,7 @@ async function generateBlogPages() {
             {
               "@type": "ListItem",
               position: 2,
-              name: "Journal",
+              name: "Blog",
               item: absoluteUrl("/blog", siteUrl),
             },
             { "@type": "ListItem", position: 3, name: article.title },
@@ -333,15 +353,18 @@ async function generateCrawlerFiles() {
   const staticPages = Object.values(PAGE_SEO).filter(
     (page) =>
       !page.robots?.includes("noindex") &&
-      !["/product", "/category", "/blog-detail"].includes(page.path),
+      !["/product-detail", "/blog-detail"].includes(page.path),
   );
   const urls = [
     ...staticPages.map((page) => ({ path: page.path })),
     ...DEFAULT_CATEGORIES.filter((item) => item.enabled).map((item) => ({
-      path: `/category/${item.slug}`,
+      path: `/product/${item.slug}`,
     })),
     ...DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).map(
-      (item) => ({ path: `/products/${item.slug}` }),
+      (item) => {
+        const catSlug = item.categorySlug || categorySlugFromName(item.category);
+        return { path: `/product/${catSlug}/${item.slug}` };
+      },
     ),
     ...DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).map(
       (item) => ({ path: `/blog/${item.slug}`, lastmod: item.publishDate }),
@@ -361,11 +384,11 @@ async function generateCrawlerFiles() {
 }
 
 await improveHomepageSchema();
-await generateCategoryPages();
+await generateProductCategoryPages();
 await generateProductPages();
 await generateBlogPages();
 await generateCrawlerFiles();
 
 console.log(
-  `SEO files generated for ${siteUrl}: ${DEFAULT_CATEGORIES.filter((c) => c.enabled).length} categories, ${DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).length} products, and ${DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).length} articles.`,
+  `SEO files generated for ${siteUrl}: ${DEFAULT_CATEGORIES.filter((c) => c.enabled).length} product categories, ${DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).length} nested products, and ${DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).length} blog articles.`,
 );
