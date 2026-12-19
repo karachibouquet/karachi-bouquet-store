@@ -1,0 +1,19 @@
+{
+  "name": "karachi-bouquet-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Karachi Bouquet — Luxury Money Bouquets, Chocolate Bouquets, Snack Bouquets & Custom Gifts in Karachi with direct WhatsApp ordering.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/generate-seo.mjs",
+    "seo": "node scripts/generate-seo.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.4"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  }
+}

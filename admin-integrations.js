@@ -1,0 +1,104 @@
+import { STORAGE_KEYS } from "./store-config.js";
+
+(() => {
+  const KEY = STORAGE_KEYS.integrations;
+  const providers = [
+    ["gtm", "Google Tag Manager", "GTM-XXXXXXX", /^GTM-[A-Z0-9]+$/i],
+    ["ga4", "Google Analytics 4", "G-XXXXXXXXXX", /^G-[A-Z0-9]+$/i],
+    ["meta", "Meta Pixel", "Public Pixel ID", /^\d{6,20}$/],
+    ["clarity", "Microsoft Clarity", "Project ID", /^[a-z0-9]+$/i],
+    ["tiktok", "TikTok Pixel", "Public Pixel ID", /^[A-Z0-9]{8,30}$/i],
+    ["searchConsole", "Search Console", "Verification token", /^[a-zA-Z0-9_-]{8,}$/],
+    ["sentry", "Sentry", "Public DSN", /^https:\/\/.+@.+\/.+$/],
+  ];
+  const tabs = document.querySelector(".pro-tabs");
+  const panels = document.querySelector(".pro-panels");
+  if (!tabs || !panels) return;
+
+  tabs.insertAdjacentHTML(
+    "beforeend",
+    '<button data-pro-tab="integrations"><span class="material-symbols-outlined">hub</span>Integrations</button>',
+  );
+  panels.insertAdjacentHTML(
+    "beforeend",
+    '<section class="pro-panel" data-pro-panel="integrations"></section>',
+  );
+  const panel = panels.querySelector('[data-pro-panel="integrations"]');
+
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "{}");
+    } catch {
+      return {};
+    }
+  };
+
+  const esc = (value = "") =>
+    String(value).replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[char],
+    );
+
+  function render() {
+    const settings = read();
+    panel.innerHTML = `<div class="integration-intro"><h3>Integrations</h3><p>Only public IDs are stored in the browser. API secrets, CAPI tokens, and WhatsApp Cloud credentials require server-side environment variables.</p></div><div class="integration-grid">${providers
+      .map(([key, name, placeholder]) => {
+        const item = settings[key] || {};
+        return `<article class="integration-card"><div><strong>${name}</strong><span class="integration-status ${item.enabled ? "connected" : ""}">${item.enabled ? "Connected" : "Not configured"}</span></div><label>Public ID<input class="field" data-integration-id="${key}" value="${esc(item.id || "")}" placeholder="${placeholder}"></label><div><button class="admin-btn primary" data-integration-save="${key}">Test &amp; save</button>${item.enabled ? `<button class="admin-btn secondary" data-integration-disconnect="${key}">Disconnect</button>` : ""}</div></article>`;
+      })
+      .join("")}<article class="integration-card locked"><div><strong>WhatsApp Cloud API / Meta CAPI</strong><span class="integration-status">Server-side env required</span></div><p>Access tokens, app secrets, and webhook verification must be configured via Vercel / Supabase server secrets.</p><button class="admin-btn secondary" disabled>Server connection required</button></article></div>`;
+  }
+
+  panel.addEventListener("click", async (event) => {
+    const save = event.target.closest("[data-integration-save]");
+    const disconnect = event.target.closest("[data-integration-disconnect]");
+    if (save) {
+      const provider = providers.find(
+        ([key]) => key === save.dataset.integrationSave,
+      );
+      const input = panel.querySelector(
+        `[data-integration-id="${provider[0]}"]`,
+      );
+      const value = input.value.trim();
+      if (!provider[3].test(value)) {
+        input.setCustomValidity("Please enter a valid public ID.");
+        input.reportValidity();
+        input.setCustomValidity("");
+        return;
+      }
+      const settings = read();
+      settings[provider[0]] = {
+        id: value,
+        enabled: true,
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(KEY, JSON.stringify(settings));
+      render();
+    }
+    if (disconnect) {
+      const provider = providers.find(
+        ([key]) => key === disconnect.dataset.integrationDisconnect,
+      );
+      if (
+        !(await window.requestAdminDelete({
+          name: provider[1],
+          subject: "integration connection",
+        }))
+      ) {
+        return;
+      }
+      const settings = read();
+      delete settings[provider[0]];
+      localStorage.setItem(KEY, JSON.stringify(settings));
+      render();
+    }
+  });
+  render();
+})();

@@ -1,0 +1,1864 @@
+import "./supabase-client.js";
+import "./social-normalize.css";
+import "./promotions.css";
+import "./product-gallery.css";
+import "./floating-actions.js";
+import "./integrations.js";
+import "./consent.css";
+import {
+  DEFAULT_CATEGORIES,
+  DEFAULT_PRODUCTS,
+  categorySlugFromName,
+  getCategoryBySlug,
+} from "./catalog.js";
+import { DEFAULT_BLOGS } from "./blog-catalog.js";
+import { SITE_CONFIG, absoluteUrl } from "./seo.config.js";
+import { applyStoreTheme } from "./theme-config.js";
+import {
+  KARACHI_DELIVERY_AREAS,
+  PAYMENT_METHODS,
+  STORAGE_KEYS,
+  STORE_BRAND,
+  formatPKR,
+} from "./store-config.js";
+import {
+  buildOrderMessage,
+  calculateOrder,
+  configuredWhatsApp,
+  createOrderId,
+  formatBouquetPrice,
+  money,
+  productOptions,
+  validateOrder,
+} from "./order-engine.js";
+
+function getGlobalSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function whatsappUrl(message) {
+  const settings = getGlobalSettings();
+  const number = configuredWhatsApp(settings, SITE_CONFIG.whatsapp);
+  if (!number) return "#whatsapp-not-configured";
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+function showToast(message) {
+  let toast = document.querySelector(".toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.className = "toast";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+const contentEscape = (value) =>
+  String(value ?? "").replace(
+    /[&<>'"]/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;",
+      })[character],
+  );
+
+function sanitizeRichHtml(value) {
+  const template = document.createElement("template");
+  template.innerHTML = String(value || "");
+  template.content
+    .querySelectorAll("script,style,iframe,object,embed,form")
+    .forEach((node) => node.remove());
+  template.content.querySelectorAll("*").forEach((node) => {
+    [...node.attributes].forEach((attribute) => {
+      const name = attribute.name.toLowerCase();
+      const content = attribute.value.trim().toLowerCase();
+      if (
+        name.startsWith("on") ||
+        ((name === "href" || name === "src") && content.startsWith("javascript:"))
+      ) {
+        node.removeAttribute(attribute.name);
+      }
+    });
+  });
+  return template.innerHTML;
+}
+
+function richTextToPlain(value) {
+  const template = document.createElement("template");
+  template.innerHTML = sanitizeRichHtml(value);
+  return (template.content.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+function setNamedMeta(name, content) {
+  let meta = document.querySelector(`meta[name="${name}"]`);
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = name;
+    document.head.appendChild(meta);
+  }
+  meta.content = content || "";
+}
+
+function setPropertyMeta(property, content) {
+  let meta = document.querySelector(`meta[property="${property}"]`);
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.setAttribute("property", property);
+    document.head.appendChild(meta);
+  }
+  meta.content = content || "";
+}
+
+function setCanonical(href) {
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.appendChild(canonical);
+  }
+  canonical.href = href;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const page = document.body.dataset.page || "";
+  const searchParams = new URLSearchParams(window.location.search);
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const isPrettyProduct =
+    pathParts[0]?.toLowerCase() === "products" && Boolean(pathParts[1]);
+  const isPrettyCategory =
+    pathParts[0]?.toLowerCase() === "category" && Boolean(pathParts[1]);
+  const isPrettyBlog =
+    pathParts[0]?.toLowerCase() === "blog" && Boolean(pathParts[1]);
+
+  const routeName = (
+    isPrettyProduct
+      ? "product"
+      : isPrettyCategory
+        ? "category"
+        : isPrettyBlog
+          ? "blog-detail"
+          : pathParts.at(-1) || "index"
+  )
+    .replace(/\.html$/i, "")
+    .toLowerCase();
+
+  const isRoute = (name) => routeName === name;
+
+  const productSlug = isPrettyProduct
+    ? decodeURIComponent(pathParts[1])
+    : searchParams.get("slug") || searchParams.get("product");
+
+  const categorySlug = isPrettyCategory
+    ? decodeURIComponent(pathParts[1])
+    : searchParams.get("slug");
+
+  const blogSlug = isPrettyBlog
+    ? decodeURIComponent(pathParts[1])
+    : searchParams.get("blog") || searchParams.get("slug");
+
+  const productHref = (slug) => `/product?slug=${encodeURIComponent(slug)}`;
+  const prettyProductPath = (slug) => `/products/${encodeURIComponent(slug)}`;
+  const categoryHref = (slug) => `/category?slug=${encodeURIComponent(slug)}`;
+  const blogHref = (slug) => `/blog/${encodeURIComponent(slug)}`;
+
+  const isLocalPreview = ["localhost", "127.0.0.1", "::1"].includes(
+    location.hostname,
+  );
+
+  const globalSettings = getGlobalSettings();
+  applyStoreTheme(
+    globalSettings.theme || "karachi-emerald",
+    globalSettings.primaryColor || "#0F3D2E",
+  );
+
+  if (globalSettings.businessName) {
+    const storeName = globalSettings.businessName;
+    document
+      .querySelectorAll(".footer-grid h3:first-child")
+      .forEach((node) => (node.textContent = storeName));
+  }
+
+  const managedInventory = (() => {
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.inventory) || "null",
+      );
+      if (!Array.isArray(stored) || !stored.length) return DEFAULT_PRODUCTS;
+      const defaultsById = new Map(
+        DEFAULT_PRODUCTS.map((item) => [item.id, item]),
+      );
+      const mergedStored = stored.map((item) => {
+        const base = defaultsById.get(item.id) || {};
+        return {
+          ...base,
+          ...item,
+          categorySlug:
+            item.categorySlug ||
+            base.categorySlug ||
+            categorySlugFromName(item.category),
+        };
+      });
+      const storedIds = new Set(mergedStored.map((item) => item.id));
+      return [
+        ...mergedStored,
+        ...DEFAULT_PRODUCTS.filter((item) => !storedIds.has(item.id)),
+      ];
+    } catch {
+      return DEFAULT_PRODUCTS;
+    }
+  })();
+
+  const visibleProducts = managedInventory.filter(
+    (product) => product.enabled ?? product.status === "active",
+  );
+
+  // Ensure legal links exist in footer
+  document.querySelectorAll(".footer-links").forEach((group) => {
+    if (
+      !group.querySelector('a[href="/privacy-policy"]') &&
+      !group.querySelector('a[href="privacy-policy.html"]') &&
+      /return|payment|contact|shipping/i.test(
+        group.textContent + group.parentElement?.textContent,
+      )
+    ) {
+      group.insertAdjacentHTML(
+        "beforeend",
+        '<a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a>',
+      );
+    }
+  });
+
+  // Social links
+  const socialMap = {
+    Facebook: globalSettings.facebook || SITE_CONFIG.socials.facebook,
+    Instagram: globalSettings.instagram || SITE_CONFIG.socials.instagram,
+    YouTube: globalSettings.youtube || SITE_CONFIG.socials.youtube,
+    TikTok: globalSettings.tiktok || SITE_CONFIG.socials.tiktok,
+  };
+  Object.entries(socialMap).forEach(([name, url]) => {
+    document
+      .querySelectorAll(`.socials a[aria-label="${name}"]`)
+      .forEach((link) => {
+        if (url) {
+          link.href = url;
+          return;
+        }
+        link.removeAttribute("href");
+        link.removeAttribute("target");
+        link.setAttribute("aria-disabled", "true");
+        link.title = `${name} profile coming soon`;
+      });
+  });
+
+  // Accessibility skip link & lazy images
+  if (!document.querySelector(".skip-link")) {
+    const skipLink = document.createElement("a");
+    skipLink.className = "skip-link";
+    skipLink.href = "#main-content";
+    skipLink.textContent = "Skip to main content";
+    document.body.prepend(skipLink);
+  }
+  const mainEl = document.querySelector("main");
+  if (mainEl && !mainEl.id) mainEl.id = "main-content";
+
+  document.querySelectorAll('.search input[type="search"]').forEach((input) => {
+    if (!input.getAttribute("aria-label")) {
+      input.setAttribute("aria-label", "Search bouquets and gifts");
+    }
+    if (!input.hasAttribute("data-search-products")) {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && input.value.trim()) {
+          event.preventDefault();
+          location.href = `/products?q=${encodeURIComponent(input.value.trim())}`;
+        }
+      });
+    }
+  });
+
+  document.querySelectorAll("img").forEach((image) => {
+    image.decoding = "async";
+    if (image.getAttribute("fetchpriority") !== "high") image.loading = "lazy";
+  });
+
+  document.querySelectorAll(".footer-bottom span").forEach((item) => {
+    item.textContent = item.textContent.replace(
+      /\(c\)\s*20\d{2}/i,
+      `\u00A9 ${new Date().getFullYear()}`,
+    );
+  });
+
+  // Scheduled promotions
+  const scheduledIsLive = (item) =>
+    item.enabled &&
+    (!item.start || Date.now() >= new Date(item.start).getTime()) &&
+    (!item.end || Date.now() <= new Date(item.end).getTime());
+
+  const promotionEvents = (() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem(STORAGE_KEYS.events)) || []
+      ).filter(scheduledIsLive);
+    } catch {
+      return [];
+    }
+  })();
+
+  const productOffer = (product) =>
+    promotionEvents
+      .filter((offer) => {
+        const scope = offer.productScope || "all";
+        if (scope === "all") return true;
+        if (scope === "category") return offer.targetCategory === product.category;
+        return (offer.productIds || []).some((id) =>
+          [product.id, product.sku, product.slug].includes(id),
+        );
+      })
+      .filter(
+        (offer) => Number(product.price || 0) >= Number(offer.minimumOrder || 0),
+      )
+      .sort(
+        (a, b) => Number(b.discountValue || 0) - Number(a.discountValue || 0),
+      )[0];
+
+  const offerDetails = (product) => {
+    const offer = productOffer(product);
+    const price = Number(product.price || 0);
+    const discount = !offer
+      ? 0
+      : offer.discountType === "fixed"
+        ? Math.min(price, Number(offer.discountValue || 0))
+        : Math.min(price, (price * Number(offer.discountValue || 0)) / 100);
+    const settingsMode = globalSettings.deliveryMode || "separate";
+    const mode =
+      offer?.deliveryMode && offer.deliveryMode !== "default"
+        ? offer.deliveryMode
+        : settingsMode;
+    const deliveryFee =
+      mode === "separate"
+        ? Number(offer?.deliveryFee || globalSettings.deliveryFee || 350)
+        : 0;
+    return {
+      offer,
+      price,
+      discount,
+      finalPrice: Math.max(0, price - discount),
+      mode,
+      deliveryFee,
+    };
+  };
+
+  const renderProductCardHtml = (product) => {
+    const slug = product.slug || product.id;
+    const out = Number(product.stock) <= 0;
+    const catSlug = product.categorySlug || categorySlugFromName(product.category);
+    const hasCompare =
+      Number(product.comparePrice) > Number(product.price || 0);
+    const badgeText = out
+      ? "Made to Order"
+      : product.badge || (product.featured ? "Best Seller" : "Same-Day Karachi");
+    const denomHint =
+      Array.isArray(product.denominations) && product.denominations.length
+        ? `PKR ${product.denominations.map((d) => d.toLocaleString("en-PK")).join(" · ")} notes`
+        : product.category;
+
+    return `<article class="product-card" data-product-card data-category="all ${contentEscape(catSlug)}${product.featured ? " best" : ""}" data-price="${Number(product.price || 0)}" data-denominations="${(product.denominations || []).join(",")}">
+      <a class="image-link" href="${productHref(slug)}"><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" loading="lazy" decoding="async"></a>
+      <span class="badge-light product-badge">${contentEscape(badgeText)}</span>
+      <div class="product-body">
+        <small style="color:var(--secondary);font-weight:700;font-size:12px;">${contentEscape(denomHint)}</small>
+        <h3><a href="${productHref(slug)}">${contentEscape(product.name)}</a></h3>
+        <div class="price-row">
+          <span class="price">${formatBouquetPrice(product.price)}</span>
+          ${hasCompare ? `<span class="old-price">${formatPKR(product.comparePrice)}</span>` : ""}
+        </div>
+        <a class="btn btn-whatsapp card-button" href="${productHref(slug)}"><span class="material-symbols-outlined">shopping_bag</span>Customize &amp; Order</a>
+      </div>
+    </article>`;
+  };
+
+  // Dynamic announcement bar override from admin events
+  try {
+    const storedEvents = localStorage.getItem(STORAGE_KEYS.events);
+    if (storedEvents !== null) {
+      const activeEvent = (JSON.parse(storedEvents) || [])
+        .filter(scheduledIsLive)
+        .sort((a, b) => new Date(b.start) - new Date(a.start))[0];
+      if (activeEvent) {
+        document.querySelectorAll(".announcement-bar").forEach((bar) => {
+          bar.hidden = false;
+          const track = bar.querySelector(".announcement-track");
+          if (track) {
+            const group = `<span><span class="material-symbols-outlined">celebration</span>${contentEscape(activeEvent.message)}</span>${activeEvent.code ? `<b>Use code: ${contentEscape(activeEvent.code)}</b>` : ""}${activeEvent.secondary ? `<span>${contentEscape(activeEvent.secondary)}</span>` : ""}`;
+            track.innerHTML =
+              group +
+              group
+                .replaceAll("<span", '<span aria-hidden="true"')
+                .replaceAll("<b", '<b aria-hidden="true"');
+          }
+        });
+      }
+    }
+  } catch {}
+
+  // Render Featured Categories on Home & Categories directory
+  const categoryGridHosts = document.querySelectorAll("[data-categories-grid]");
+  if (categoryGridHosts.length) {
+    categoryGridHosts.forEach((host) => {
+      const detailed = host.dataset.categoriesGrid === "detailed";
+      host.innerHTML = DEFAULT_CATEGORIES.filter((item) => item.enabled)
+        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+        .map((category) => {
+          const count = visibleProducts.filter(
+            (product) =>
+              (product.categorySlug || categorySlugFromName(product.category)) ===
+              category.slug,
+          ).length;
+          return `<a class="category-card" href="${categoryHref(category.slug)}">
+            <div class="category-card-media">
+              <img src="${contentEscape(category.image)}" alt="${contentEscape(category.name)}" loading="lazy" decoding="async">
+              <span class="category-card-badge">${contentEscape(category.badge || `${count} Styles`)}</span>
+            </div>
+            <div class="category-card-body">
+              <h3>${contentEscape(category.name)}</h3>
+              <p>${contentEscape(detailed ? category.description : category.tagline)}</p>
+              <div class="category-card-meta">
+                <span class="category-price">From ${formatPKR(category.startingPrice)} · ${count} bouquet${count === 1 ? "" : "s"}</span>
+                <span class="category-card-cta">Explore <span class="material-symbols-outlined">arrow_forward</span></span>
+              </div>
+            </div>
+          </a>`;
+        })
+        .join("");
+    });
+  }
+
+  // Dynamic Category Page (`category.html?slug=...` or `/category/:slug`)
+  if (isRoute("category")) {
+    const activeCategory = getCategoryBySlug(categorySlug);
+    const titleEl = document.querySelector("[data-category-title]");
+    const descEl = document.querySelector("[data-category-description]");
+    const eyebrowEl = document.querySelector("[data-category-eyebrow]");
+    const crumbEl = document.querySelector("[data-category-breadcrumb]");
+    const switcherEl = document.querySelector("[data-category-switcher]");
+    const denomWrap = document.querySelector("[data-denomination-filter-wrap]");
+    const denomButtons = [...document.querySelectorAll("[data-denom-filter]")];
+    const priceSelect = document.querySelector("[data-price-filter]");
+    const sortSelect = document.querySelector("[data-sort-filter]");
+    const gridEl = document.querySelector("[data-category-grid]");
+    const countEl = document.querySelector("[data-category-count]");
+    const emptyEl = document.querySelector("[data-category-empty]");
+
+    if (activeCategory) {
+      document.title = `${activeCategory.name} in Karachi | ${STORE_BRAND.name}`;
+      setNamedMeta("description", activeCategory.description);
+      setPropertyMeta("og:title", `${activeCategory.name} | ${STORE_BRAND.name}`);
+      setPropertyMeta("og:description", activeCategory.description);
+      setCanonical(absoluteUrl(`/category/${activeCategory.slug}`));
+      if (titleEl) titleEl.textContent = activeCategory.name;
+      if (descEl) descEl.textContent = activeCategory.description;
+      if (eyebrowEl) eyebrowEl.textContent = activeCategory.badge || "Karachi Bouquet Collection";
+      if (crumbEl) crumbEl.textContent = activeCategory.name;
+    } else {
+      if (titleEl) titleEl.textContent = "All Bouquet Categories";
+      if (descEl) {
+        descEl.textContent =
+          "Browse handcrafted PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Snack Bouquets, and bespoke Karachi gifts.";
+      }
+      if (crumbEl) crumbEl.textContent = "All Bouquets";
+    }
+
+    if (switcherEl) {
+      switcherEl.innerHTML = [
+        `<a class="filter-btn ${!activeCategory ? "active" : ""}" href="/category">All Bouquets</a>`,
+        ...DEFAULT_CATEGORIES.filter((c) => c.enabled).map(
+          (cat) =>
+            `<a class="filter-btn ${activeCategory?.slug === cat.slug ? "active" : ""}" href="${categoryHref(cat.slug)}">${contentEscape(cat.name)}</a>`,
+        ),
+      ].join("");
+    }
+
+    const baseCategoryProducts = activeCategory
+      ? visibleProducts.filter(
+          (item) =>
+            (item.categorySlug || categorySlugFromName(item.category)) ===
+            activeCategory.slug,
+        )
+      : visibleProducts;
+
+    const supportsDenominationFilter = baseCategoryProducts.some(
+      (item) => Array.isArray(item.denominations) && item.denominations.length > 0,
+    );
+    if (denomWrap) denomWrap.hidden = !supportsDenominationFilter;
+
+    let activeDenom = "all";
+    let activePriceBand = "all";
+    let activeSort = "featured";
+
+    const renderCategoryProducts = () => {
+      if (!gridEl) return;
+      let filtered = [...baseCategoryProducts];
+
+      if (activeDenom !== "all") {
+        const denomNum = Number(activeDenom);
+        filtered = filtered.filter(
+          (item) =>
+            Array.isArray(item.denominations) &&
+            item.denominations.includes(denomNum),
+        );
+      }
+
+      if (activePriceBand === "under-5000") {
+        filtered = filtered.filter((item) => Number(item.price) < 5000);
+      } else if (activePriceBand === "5000-10000") {
+        filtered = filtered.filter(
+          (item) => Number(item.price) >= 5000 && Number(item.price) <= 10000,
+        );
+      } else if (activePriceBand === "over-10000") {
+        filtered = filtered.filter((item) => Number(item.price) > 10000);
+      }
+
+      if (activeSort === "price-asc") {
+        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+      } else if (activeSort === "price-desc") {
+        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+      } else {
+        filtered.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+      }
+
+      gridEl.innerHTML = filtered.map(renderProductCardHtml).join("");
+      if (countEl) {
+        countEl.textContent = `${filtered.length} bouquet${filtered.length === 1 ? "" : "s"} found`;
+      }
+      if (emptyEl) emptyEl.hidden = filtered.length > 0;
+    };
+
+    denomButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        denomButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeDenom = btn.dataset.denomFilter || "all";
+        renderCategoryProducts();
+      });
+    });
+    priceSelect?.addEventListener("change", () => {
+      activePriceBand = priceSelect.value || "all";
+      renderCategoryProducts();
+    });
+    sortSelect?.addEventListener("change", () => {
+      activeSort = sortSelect.value || "featured";
+      renderCategoryProducts();
+    });
+
+    renderCategoryProducts();
+  }
+
+  // Homepage Best-Selling Bouquets Grid (sync with catalog / admin inventory)
+  const bestSellersGrid = document.querySelector("[data-bestsellers-grid]");
+  if (bestSellersGrid) {
+    const featuredList = visibleProducts.filter((item) => item.featured);
+    const displayList = featuredList.length ? featuredList : visibleProducts.slice(0, 6);
+    bestSellersGrid.innerHTML = displayList.map(renderProductCardHtml).join("");
+  }
+
+  // All Products Page (`products.html`)
+  const storefrontGrid = document.querySelector("[data-storefront-grid]");
+  if (storefrontGrid) {
+    if (visibleProducts.length) {
+      storefrontGrid.innerHTML = visibleProducts.map(renderProductCardHtml).join("");
+    } else {
+      storefrontGrid.innerHTML =
+        '<div class="storefront-empty"><span class="material-symbols-outlined">inventory_2</span><h2>No bouquets added yet</h2><p>New Karachi Bouquet arrangements are being prepared.</p></div>';
+    }
+  }
+
+  // Homepage Visual Gallery
+  const gallerySection = document.querySelector("[data-product-gallery]");
+  if (gallerySection) {
+    gallerySection.id = "product-gallery";
+    const grid = gallerySection.querySelector("[data-gallery-grid]");
+    const empty = gallerySection.querySelector("[data-gallery-empty]");
+    const previous = gallerySection.querySelector("[data-gallery-prev]");
+    const next = gallerySection.querySelector("[data-gallery-next]");
+    const pageLabel = gallerySection.querySelector("[data-gallery-page]");
+
+    let galleryImages = visibleProducts.flatMap((product) => {
+      const list = [
+        product.image && {
+          url: product.image,
+          alt: product.imageAlt || product.name,
+          slug: `${product.slug}-main`,
+        },
+        ...(Array.isArray(product.gallery) ? product.gallery : []).map(
+          (url, index) => ({
+            url,
+            alt: `${product.name} view ${index + 1}`,
+            slug: `${product.slug}-${index + 1}`,
+          }),
+        ),
+      ].filter(Boolean);
+      return list.map((img) => ({
+        ...img,
+        productName: product.name,
+        productSlug: product.slug || product.id,
+      }));
+    });
+
+    const seenUrls = new Set();
+    galleryImages = galleryImages.filter((img) => {
+      if (!img.url || seenUrls.has(img.url)) return false;
+      seenUrls.add(img.url);
+      return true;
+    });
+
+    let galleryPage = 0;
+    const pageSize = () => (innerWidth <= 700 ? 4 : innerWidth <= 1050 ? 6 : 8);
+    const renderGallery = () => {
+      const size = pageSize();
+      const pages = Math.max(1, Math.ceil(galleryImages.length / size));
+      galleryPage = Math.min(galleryPage, pages - 1);
+      const items = galleryImages.slice(
+        galleryPage * size,
+        (galleryPage + 1) * size,
+      );
+      grid.innerHTML = items
+        .map(
+          (image) =>
+            `<a class="product-gallery-item" href="${image.productSlug ? productHref(image.productSlug) : "/products"}" data-image-slug="${contentEscape(image.slug || "")}"><img src="${contentEscape(image.url)}" alt="${contentEscape(image.alt || image.productName)}" loading="lazy"><span>${contentEscape(image.productName)}</span></a>`,
+        )
+        .join("");
+      empty.hidden = galleryImages.length > 0;
+      grid.hidden = !galleryImages.length;
+      pageLabel.textContent = `${galleryPage + 1} / ${pages}`;
+      previous.disabled = galleryPage === 0;
+      next.disabled = galleryPage >= pages - 1;
+      gallerySection.classList.toggle("single-page", pages === 1);
+    };
+    previous?.addEventListener("click", () => {
+      galleryPage = Math.max(0, galleryPage - 1);
+      renderGallery();
+    });
+    next?.addEventListener("click", () => {
+      const pages = Math.max(1, Math.ceil(galleryImages.length / pageSize()));
+      galleryPage = Math.min(pages - 1, galleryPage + 1);
+      renderGallery();
+    });
+    let galleryResizeTimer;
+    addEventListener("resize", () => {
+      clearTimeout(galleryResizeTimer);
+      galleryResizeTimer = setTimeout(renderGallery, 120);
+    });
+    renderGallery();
+  }
+
+  // Blog List & Blog Detail
+  try {
+    const storedBlogs = localStorage.getItem(STORAGE_KEYS.blogs);
+    const isBlogList = isRoute("blog");
+    const isBlogDetail = isRoute("blog-detail");
+    if (isBlogList || isBlogDetail) {
+      const savedBlogs = JSON.parse(storedBlogs || "[]") || [];
+      const allBlogs =
+        Array.isArray(savedBlogs) && savedBlogs.length
+          ? savedBlogs
+          : DEFAULT_BLOGS;
+      const session = JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.session) || "null",
+      );
+      const canPreview =
+        searchParams.get("preview") === "1" &&
+        ["admin", "super_admin"].includes(session?.role);
+
+      if (isBlogList) {
+        const published = allBlogs.filter((item) => item.enabled);
+        if (published.length) {
+          const featured =
+            published.find((item) => item.featured) || published[0];
+          const others = published.filter((item) => item.id !== featured.id);
+          const lead = document.querySelector(".blog-lead");
+          const top = document.querySelector(".blog-top-row");
+          const grid = document.querySelector(".editorial-grid");
+          if (lead) {
+            lead.href = blogHref(featured.slug);
+            lead.innerHTML = `<div class="blog-lead-image"><img src="${contentEscape(featured.image)}" alt="${contentEscape(featured.coverAlt || featured.title)}" fetchpriority="high" decoding="async"></div><div class="blog-lead-copy"><span>Featured guide</span><h2>${contentEscape(featured.title)}</h2><p>${contentEscape(featured.excerpt)}</p><small>By ${contentEscape(featured.author)} · ${Number(featured.readTime) || 4} min read</small></div>`;
+          }
+          if (top) {
+            top.innerHTML = others
+              .slice(0, 3)
+              .map(
+                (item) =>
+                  `<a href="${blogHref(item.slug)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.coverAlt || item.title)}" loading="lazy" decoding="async"><h3>${contentEscape(item.title)}</h3><small>${contentEscape(item.category)} · ${Number(item.readTime) || 4} min read</small></a>`,
+              )
+              .join("");
+          }
+          if (grid) {
+            grid.innerHTML = published
+              .map(
+                (item) =>
+                  `<article class="blog-card"><a href="${blogHref(item.slug)}"><div class="blog-media"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.coverAlt || item.title)}" loading="lazy" decoding="async"><span class="badge-light">${contentEscape(item.category)}</span></div><div class="blog-body"><h3>${contentEscape(item.title)}</h3><p>${contentEscape(item.excerpt)}</p><span class="blog-meta">${Number(item.readTime) || 4} min read</span><span class="inline-link">Read Guide <span class="material-symbols-outlined">arrow_forward</span></span></div></a></article>`,
+              )
+              .join("");
+          }
+        }
+      }
+
+      if (isBlogDetail) {
+        const item =
+          allBlogs.find(
+            (blog) => blog.slug === blogSlug && (blog.enabled || canPreview),
+          ) || allBlogs[0];
+        if (item) {
+          document.title = item.seoTitle || `${item.title} | ${STORE_BRAND.name}`;
+          setNamedMeta("description", item.metaDescription || item.excerpt);
+          setNamedMeta("keywords", item.keywords || "");
+          setNamedMeta(
+            "robots",
+            item.seoIndex && item.enabled
+              ? "index, follow, max-image-preview:large"
+              : "noindex, nofollow",
+          );
+          const canonicalUrl = absoluteUrl(blogHref(item.slug));
+          setCanonical(canonicalUrl);
+          setPropertyMeta("og:title", item.title);
+          setPropertyMeta("og:description", item.metaDescription || item.excerpt);
+          setPropertyMeta("og:url", canonicalUrl);
+          setPropertyMeta("og:image", absoluteUrl(item.image));
+
+          const heading = document.querySelector(".article-heading");
+          if (heading) {
+            const h1 = heading.querySelector("h1");
+            const intro = heading.querySelector(".article-intro");
+            const eyebrow = heading.querySelector(".eyebrow");
+            const breadcrumbCurrent = heading.querySelector(
+              ".breadcrumb span:last-child",
+            );
+            const strong = heading.querySelector(".article-meta strong");
+            const initials = heading.querySelector(".author-avatar");
+            const time = heading.querySelector("time");
+            const read = heading.querySelector(".article-meta > span:last-child");
+            if (h1) h1.textContent = item.title;
+            if (intro) intro.textContent = item.excerpt;
+            if (eyebrow) eyebrow.textContent = item.category;
+            if (breadcrumbCurrent) breadcrumbCurrent.textContent = item.category;
+            if (strong) strong.textContent = item.author;
+            if (initials) {
+              initials.textContent = item.author
+                .split(/\s+/)
+                .map((part) => part[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase();
+            }
+            if (time && item.publishDate) {
+              time.dateTime = item.publishDate;
+              time.innerHTML = `<span class="material-symbols-outlined">calendar_today</span>${new Date(`${item.publishDate}T00:00:00`).toLocaleDateString("en-PK", { dateStyle: "long" })}`;
+            }
+            if (read) {
+              read.innerHTML = `<span class="material-symbols-outlined">schedule</span>${Number(item.readTime) || 4} min read`;
+            }
+          }
+          const image = document.querySelector(".article-media img");
+          if (image) {
+            image.src = item.image;
+            image.alt = item.coverAlt || item.title;
+          }
+          const article = document.querySelector(".article-content");
+          if (article) {
+            const content = String(item.content || "");
+            article.innerHTML = /<[a-z][\s\S]*>/i.test(content)
+              ? sanitizeRichHtml(content)
+              : content
+                  .split(/\n{2,}/)
+                  .filter(Boolean)
+                  .map(
+                    (paragraph, index) =>
+                      `<p${index === 0 ? ' class="article-lead"' : ""}>${contentEscape(paragraph).replaceAll("\n", "<br>")}</p>`,
+                  )
+                  .join("");
+          }
+          document
+            .querySelectorAll("[data-share-title]")
+            .forEach((box) => (box.dataset.shareTitle = item.title));
+          const related = document.querySelector(".related-articles");
+          if (related) {
+            related.innerHTML = allBlogs
+              .filter((blog) => blog.enabled && blog.id !== item.id)
+              .slice(0, 3)
+              .map(
+                (blog) =>
+                  `<a class="related-story" href="${blogHref(blog.slug)}"><span class="material-symbols-outlined">menu_book</span><div><small>${contentEscape(blog.category)} · ${Number(blog.readTime) || 4} min read</small><h3>${contentEscape(blog.title)}</h3></div></a>`,
+              )
+              .join("");
+          }
+        }
+      }
+    }
+  } catch {}
+
+  // Product Detail Page (`product.html?slug=...`, `?product=...`, or `/products/:slug`)
+  if (isRoute("product")) {
+    const product =
+      managedInventory.find(
+        (item) => item.slug === productSlug || item.id === productSlug,
+      ) || visibleProducts[0];
+
+    if (product) {
+      const catSlug =
+        product.categorySlug || categorySlugFromName(product.category);
+      const canonicalUrl = absoluteUrl(prettyProductPath(product.slug));
+
+      document.title =
+        product.seoTitle || `${product.name} | ${STORE_BRAND.name}`;
+      const metaDesc =
+        product.metaDescription || richTextToPlain(product.description) || "";
+      setNamedMeta("description", metaDesc);
+      setNamedMeta(
+        "robots",
+        product.seoIndex && product.enabled
+          ? "index, follow, max-image-preview:large"
+          : "noindex, nofollow",
+      );
+      setCanonical(canonicalUrl);
+      setPropertyMeta("og:type", "product");
+      setPropertyMeta("og:title", product.name);
+      setPropertyMeta("og:description", metaDesc);
+      setPropertyMeta("og:url", canonicalUrl);
+      setPropertyMeta("og:image", absoluteUrl(product.image));
+      setPropertyMeta("og:image:alt", product.imageAlt || product.name);
+      setNamedMeta("twitter:card", "summary_large_image");
+      setNamedMeta("twitter:title", product.name);
+      setNamedMeta("twitter:description", metaDesc);
+      setNamedMeta("twitter:image", absoluteUrl(product.image));
+
+      // Breadcrumb: Home > Category > Product
+      const breadcrumb = document.querySelector(".breadcrumb");
+      const breadcrumbLinks = breadcrumb?.querySelectorAll("a");
+      const breadcrumbCurrent = breadcrumb?.querySelector(
+        ":scope > span:last-child",
+      );
+      if (breadcrumbLinks?.[1]) {
+        breadcrumbLinks[1].textContent = product.category || "Categories";
+        breadcrumbLinks[1].href = categoryHref(catSlug);
+      }
+      if (breadcrumbCurrent) breadcrumbCurrent.textContent = product.name;
+
+      // Heading, price & stock
+      const productHeading = document.querySelector(".detail-copy h1");
+      const productPrice = document.querySelector(".detail-price .price");
+      const comparePrice = document.querySelector(".detail-price .old-price");
+      const discountBadge = document.querySelector(".detail-price .badge-light");
+      if (productHeading) productHeading.textContent = product.name;
+      if (productPrice) productPrice.textContent = formatBouquetPrice(product.price);
+      const hasDiscount =
+        Number(product.comparePrice) > Number(product.price || 0);
+      if (comparePrice) {
+        comparePrice.hidden = !hasDiscount;
+        comparePrice.textContent = hasDiscount
+          ? formatPKR(product.comparePrice)
+          : "";
+      }
+      if (discountBadge) {
+        discountBadge.hidden = false;
+        discountBadge.textContent = hasDiscount
+          ? `Save ${Math.round((1 - Number(product.price) / Number(product.comparePrice)) * 100)}%`
+          : product.badge || "Handcrafted in Karachi";
+      }
+
+      const stockCard = document.querySelector(".stock-card");
+      const stock = Number(product.stock || 0);
+      if (stockCard) {
+        stockCard.classList.toggle("out-of-stock", stock <= 0);
+        const stockIcon = stockCard.querySelector(".material-symbols-outlined");
+        const stockTitle = stockCard.querySelector("strong");
+        const stockCopy = stockCard.querySelector(":scope > div > span");
+        if (stockIcon) stockIcon.textContent = stock > 0 ? "local_florist" : "schedule";
+        if (stockTitle) {
+          stockTitle.textContent =
+            stock > 0
+              ? "Available for Same-Day Karachi Delivery"
+              : "Made to Order (Pre-Book)";
+        }
+        if (stockCopy) {
+          stockCopy.textContent =
+            stock > 0
+              ? `Order before ${STORE_BRAND.sameDayCutoff} for same-day delivery · ${stock} ready slots today`
+              : "Message us on WhatsApp for next available delivery slot";
+        }
+      }
+
+      document
+        .querySelectorAll(
+          ".site-header [data-whatsapp], .detail-primary-actions [data-whatsapp], .detail-mobile-bar [data-whatsapp]",
+        )
+        .forEach((link) => (link.dataset.item = product.name));
+      document
+        .querySelectorAll("[data-share-title]")
+        .forEach((element) => (element.dataset.shareTitle = product.name));
+
+      // Description panel
+      const detailsPanel = document.querySelector(
+        ".accordion-item:first-child .accordion-panel",
+      );
+      if (detailsPanel) {
+        const richDescription = String(product.description || "");
+        detailsPanel.innerHTML = /<[a-z][\s\S]*>/i.test(richDescription)
+          ? sanitizeRichHtml(richDescription)
+          : `<p>${contentEscape(richDescription || "Handcrafted to order by Karachi Bouquet.").replaceAll("\n", "<br>")}</p>`;
+      }
+
+      // Gallery images & thumbs
+      const galleryList = [
+        product.image && {
+          url: product.image,
+          alt: product.imageAlt || product.name,
+        },
+        ...(Array.isArray(product.gallery)
+          ? product.gallery
+          : String(product.gallery || "")
+              .split(/\r?\n/)
+              .filter(Boolean)
+        )
+          .filter((url) => url && url !== product.image)
+          .map((url, idx) => ({
+            url,
+            alt: `${product.name} view ${idx + 2}`,
+          })),
+      ].filter(Boolean);
+
+      const mainImage = document.querySelector("[data-gallery-main]");
+      const thumbs = document.querySelector(".thumb-row");
+      if (mainImage && galleryList[0]) {
+        mainImage.src = galleryList[0].url;
+        mainImage.alt = galleryList[0].alt;
+      }
+      if (thumbs && galleryList.length) {
+        thumbs.innerHTML = galleryList
+          .map(
+            (img, idx) =>
+              `<button class="thumb ${idx ? "" : "active"}" type="button" data-gallery-thumb><img src="${contentEscape(img.url)}" alt="${contentEscape(img.alt)}"></button>`,
+          )
+          .join("");
+        thumbs.hidden = galleryList.length < 2;
+      }
+
+      // Recommended bouquets
+      const recommendRow = document.querySelector(".recommend-row");
+      if (recommendRow) {
+        const related = visibleProducts
+          .filter((item) => item.id !== product.id)
+          .sort((a, b) => {
+            const aSame = (a.categorySlug || categorySlugFromName(a.category)) === catSlug ? 1 : 0;
+            const bSame = (b.categorySlug || categorySlugFromName(b.category)) === catSlug ? 1 : 0;
+            return bSame - aSame;
+          })
+          .slice(0, 4);
+        recommendRow.innerHTML = related
+          .map(
+            (item) =>
+              `<a class="mini-product" href="${productHref(item.slug)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
+          )
+          .join("");
+        const recommendationCopy = recommendRow
+          .closest("section")
+          ?.querySelector(".section-heading p");
+        if (recommendationCopy) {
+          recommendationCopy.textContent = `More handcrafted gifts from ${product.category || STORE_BRAND.name}`;
+        }
+      }
+
+      // Wishlist button (when Supabase configured)
+      const favorite = document.querySelector(".favorite");
+      if (favorite) {
+        if (!window.KarachiBouquetDB?.configured) {
+          favorite.remove();
+        } else {
+          favorite.dataset.wishlist = product.id;
+          favorite.addEventListener("click", async () => {
+            const session = await window.KarachiBouquetDB.session();
+            if (!session) {
+              location.href = `/auth?next=product&slug=${encodeURIComponent(product.slug)}`;
+              return;
+            }
+            const { error } = await window.KarachiBouquetDB.client
+              .from("wishlists")
+              .upsert({ user_id: session.user.id, product_id: product.id });
+            showToast(error ? error.message : "Saved to your wishlist.");
+          });
+        }
+      }
+
+      // Structured WhatsApp Order Form
+      const orderForm = document.querySelector("[data-structured-order]");
+      if (orderForm) {
+        const optionsHost = orderForm.querySelector("[data-order-options]");
+        const breakdownHost = orderForm.querySelector("[data-cash-breakdown]");
+        const areaSelect = orderForm.elements.deliveryArea;
+        const paymentSelect = orderForm.elements.payment;
+        const dateInput = orderForm.elements.deliveryDate;
+        const quantityInput = orderForm.elements.quantity;
+        const submitButton = orderForm.querySelector("[data-submit-whatsapp-order]");
+        const copyFallback = orderForm.querySelector("[data-copy-order]");
+        const statusNode = orderForm.querySelector("[data-order-status]");
+
+        // Populate Karachi delivery areas
+        if (areaSelect && areaSelect.options.length <= 1) {
+          areaSelect.innerHTML = [
+            '<option value="">Select Karachi Delivery Area</option>',
+            ...KARACHI_DELIVERY_AREAS.map(
+              (area) =>
+                `<option value="${contentEscape(area.id)}">${contentEscape(area.label)} — ${formatPKR(area.fee)} (${contentEscape(area.eta)})</option>`,
+            ),
+          ].join("");
+        }
+
+        // Populate payment methods
+        if (paymentSelect && paymentSelect.options.length <= 1) {
+          paymentSelect.innerHTML = [
+            '<option value="">Select Payment Method</option>',
+            ...PAYMENT_METHODS.map(
+              (method) =>
+                `<option value="${contentEscape(method)}">${contentEscape(method)}</option>`,
+            ),
+          ].join("");
+        }
+
+        // Default delivery date to today
+        if (dateInput && !dateInput.value) {
+          const today = new Date().toISOString().slice(0, 10);
+          dateInput.min = today;
+          dateInput.value = today;
+        }
+
+        const selected = {};
+        let lastMessage = "";
+        const options = productOptions(product);
+
+        // Pre-select first value for each option so customer immediately sees live PKR calculation
+        options.forEach((opt) => {
+          if (opt.values.length) selected[opt.name] = opt.values[0];
+        });
+
+        optionsHost.innerHTML = options
+          .map(
+            (option) => `
+          <fieldset class="order-option" data-option-name="${contentEscape(option.name)}">
+            <legend>${contentEscape(option.name)}${option.required ? " *" : ""}</legend>
+            <div>${option.values
+              .map(
+                (value, index) =>
+                  `<button type="button" aria-pressed="${index === 0 ? "true" : "false"}" data-option-value="${contentEscape(value)}">${contentEscape(value)}</button>`,
+              )
+              .join("")}</div>
+            <small data-option-error></small>
+          </fieldset>`,
+          )
+          .join("");
+
+        const stockLimitEl = orderForm.querySelector("[data-stock-limit]");
+        if (stockLimitEl) {
+          stockLimitEl.textContent = `${Math.max(1, Number(product.stock || 10))} available today`;
+        }
+        quantityInput.max = String(Math.max(1, Number(product.stock || 20)));
+
+        const customerValues = () => ({
+          name: orderForm.elements.name?.value || "",
+          mobile: orderForm.elements.mobile?.value || "",
+          deliveryArea: orderForm.elements.deliveryArea?.value || "",
+          deliveryDate: orderForm.elements.deliveryDate?.value || "",
+          deliverySlot: orderForm.elements.deliverySlot?.value || "",
+          address: orderForm.elements.address?.value || "",
+          giftMessage: orderForm.elements.giftMessage?.value || "",
+          note: orderForm.elements.note?.value || "",
+          payment: orderForm.elements.payment?.value || "",
+        });
+
+        const currentQuote = () =>
+          calculateOrder({
+            product,
+            quantity: Number(quantityInput.value || 1),
+            selections: selected,
+            deliveryArea: customerValues().deliveryArea,
+            settings: globalSettings,
+            offer: productOffer(product),
+          });
+
+        const renderQuote = () => {
+          const quote = currentQuote();
+          quantityInput.value = String(quote.quantity);
+          if (productPrice) {
+            productPrice.textContent = formatPKR(quote.unitPrice);
+          }
+          if (breakdownHost) {
+            if (quote.cashBreakdown) {
+              breakdownHost.hidden = false;
+              breakdownHost.innerHTML = `<span class="material-symbols-outlined">payments</span><div><strong>PKR Cash Breakdown:</strong> ${quote.cashBreakdown.noteCount} × PKR ${quote.cashBreakdown.denomination.toLocaleString("en-PK")} = <b>${formatPKR(quote.cashBreakdown.cashTotal)}</b> cash inside + <b>${formatPKR(quote.cashBreakdown.craftingFee)}</b> fresh florals &amp; luxury wrapping.</div>`;
+            } else {
+              breakdownHost.hidden = true;
+            }
+          }
+          const subtotalEl = orderForm.querySelector("[data-order-subtotal]");
+          const discountRow = orderForm.querySelector("[data-discount-row]");
+          const discountEl = orderForm.querySelector("[data-order-discount]");
+          const deliveryEl = orderForm.querySelector("[data-order-delivery]");
+          const totalEl = orderForm.querySelector("[data-order-total]");
+
+          if (subtotalEl) subtotalEl.textContent = formatPKR(quote.subtotal);
+          if (discountRow && discountEl) {
+            discountRow.hidden = !(quote.discount > 0);
+            discountEl.textContent = `-${formatPKR(quote.discount)}`;
+          }
+          if (deliveryEl) {
+            deliveryEl.textContent = quote.delivery.known
+              ? quote.delivery.amount === 0
+                ? "Free (Karachi)"
+                : formatPKR(quote.delivery.amount)
+              : "Select Karachi area";
+          }
+          if (totalEl) totalEl.textContent = formatPKR(quote.payable);
+        };
+
+        const clearErrors = () => {
+          orderForm
+            .querySelectorAll("[data-error], [data-option-error]")
+            .forEach((node) => (node.textContent = ""));
+          orderForm
+            .querySelectorAll(".has-error")
+            .forEach((node) => node.classList.remove("has-error"));
+          statusNode.textContent = "";
+        };
+
+        const showErrors = (errors) => {
+          clearErrors();
+          Object.entries(errors).forEach(([key, msg]) => {
+            if (key.startsWith("option:")) {
+              const name = key.slice(7);
+              const fieldset = [
+                ...orderForm.querySelectorAll("[data-option-name]"),
+              ].find((node) => node.dataset.optionName === name);
+              if (fieldset) {
+                fieldset.classList.add("has-error");
+                fieldset.querySelector("[data-option-error]").textContent = msg;
+              }
+            } else {
+              const field = orderForm.elements[key];
+              if (field) field.classList.add("has-error");
+              const errorEl = orderForm.querySelector(`[data-error="${key}"]`);
+              if (errorEl) errorEl.textContent = msg;
+            }
+          });
+          statusNode.textContent =
+            "Please complete the highlighted Karachi delivery & order details.";
+          orderForm
+            .querySelector(".has-error, [data-error]:not(:empty)")
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+
+        optionsHost.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-option-value]");
+          if (!button) return;
+          const fieldset = button.closest("[data-option-name]");
+          fieldset
+            .querySelectorAll("[data-option-value]")
+            .forEach((choice) =>
+              choice.setAttribute("aria-pressed", String(choice === button)),
+            );
+          selected[fieldset.dataset.optionName] = button.dataset.optionValue;
+          fieldset.classList.remove("has-error");
+          fieldset.querySelector("[data-option-error]").textContent = "";
+          window.KarachiBouquetDB?.track(
+            "select_variant",
+            { product_id: product.id, option: fieldset.dataset.optionName },
+            "product",
+            product.id,
+          ).catch(() => {});
+          renderQuote();
+        });
+
+        orderForm
+          .querySelector("[data-quantity-minus]")
+          ?.addEventListener("click", () => {
+            quantityInput.value = String(
+              Math.max(1, Number(quantityInput.value || 1) - 1),
+            );
+            renderQuote();
+          });
+        orderForm
+          .querySelector("[data-quantity-plus]")
+          ?.addEventListener("click", () => {
+            quantityInput.value = String(
+              Math.min(
+                Number(quantityInput.max || 20),
+                Number(quantityInput.value || 1) + 1,
+              ),
+            );
+            renderQuote();
+          });
+        quantityInput?.addEventListener("change", renderQuote);
+        areaSelect?.addEventListener("change", renderQuote);
+        document
+          .querySelector("[data-mobile-order]")
+          ?.addEventListener("click", () =>
+            orderForm.scrollIntoView({ behavior: "smooth", block: "start" }),
+          );
+
+        orderForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const values = customerValues();
+          const errors = validateOrder({
+            product,
+            quantity: Number(quantityInput.value),
+            selections: selected,
+            customer: values,
+          });
+          if (Object.keys(errors).length) {
+            showErrors(errors);
+            return;
+          }
+          clearErrors();
+          const number = configuredWhatsApp(globalSettings, SITE_CONFIG.whatsapp);
+          if (!number) {
+            statusNode.textContent =
+              "Store WhatsApp number is not configured yet.";
+            return;
+          }
+          const quote = currentQuote();
+          const id = createOrderId();
+          lastMessage = buildOrderMessage({
+            id,
+            quote,
+            customer: values,
+            productUrl: canonicalUrl,
+          });
+          window.KarachiBouquetDB?.track(
+            "open_whatsapp_order",
+            {
+              product_id: product.id,
+              quantity: quote.quantity,
+              order_id: id,
+              total_pkr: quote.payable,
+            },
+            "product",
+            product.id,
+          ).catch(() => {});
+          const opened = window.open(
+            `https://wa.me/${number}?text=${encodeURIComponent(lastMessage)}`,
+            "_blank",
+            "noopener,noreferrer",
+          );
+          if (!opened) {
+            copyFallback.hidden = false;
+            statusNode.textContent =
+              "WhatsApp popup was blocked. Copy your order summary below and send it on WhatsApp.";
+          } else {
+            copyFallback.hidden = false;
+            statusNode.textContent = `Order ${id} prepared (${formatPKR(quote.payable)}). Completing on WhatsApp...`;
+          }
+        });
+
+        copyFallback?.addEventListener("click", async () => {
+          if (!lastMessage) return;
+          try {
+            await navigator.clipboard.writeText(lastMessage);
+            showToast("WhatsApp order message copied.");
+          } catch {
+            statusNode.textContent = "Copy the order details manually.";
+          }
+        });
+
+        renderQuote();
+      }
+
+      // Dynamic Product JSON-LD in PKR
+      const schemaNodes = [
+        ...document.querySelectorAll('script[type="application/ld+json"]'),
+      ];
+      const schemaNode =
+        document.querySelector("[data-seo-schema]") || schemaNodes[0];
+      schemaNodes
+        .filter((node) => node !== schemaNode)
+        .forEach((node) => node.remove());
+      if (schemaNode) {
+        schemaNode.dataset.seoSchema = "product";
+        schemaNode.textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Product",
+              name: product.name,
+              image: [absoluteUrl(product.image)],
+              description: richTextToPlain(product.description),
+              sku: product.sku,
+              category: product.category,
+              offers: {
+                "@type": "Offer",
+                priceCurrency: SITE_CONFIG.currency,
+                price: Number(product.price),
+                availability:
+                  Number(product.stock) > 0
+                    ? "https://schema.org/InStock"
+                    : "https://schema.org/OutOfStock",
+                itemCondition: "https://schema.org/NewCondition",
+                url: canonicalUrl,
+                seller: {
+                  "@type": "Organization",
+                  name: SITE_CONFIG.name,
+                  url: SITE_CONFIG.url,
+                },
+              },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: `${SITE_CONFIG.url}/`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: product.category,
+                  item: absoluteUrl(`/category/${catSlug}`),
+                },
+                { "@type": "ListItem", position: 3, name: product.name },
+              ],
+            },
+          ],
+        });
+      }
+
+      // Promo banner if active
+      const details = offerDetails(product);
+      if (details.offer && !document.querySelector(".managed-offer-card")) {
+        const offerCard = document.createElement("div");
+        offerCard.className = "managed-offer-card";
+        offerCard.innerHTML = `<strong>${contentEscape(details.offer.title)}</strong><span>${details.offer.code ? `Use code ${contentEscape(details.offer.code)} · ` : ""}${details.mode === "free" ? "Free Karachi delivery" : "Special seasonal offer"}</span>`;
+        document.querySelector(".detail-primary-actions")?.before(offerCard);
+      }
+
+      // Reviews (Supabase or local preview)
+      if (
+        (window.KarachiBouquetDB?.configured || isLocalPreview) &&
+        !document.querySelector(".product-reviews")
+      ) {
+        const reviewSection = document.createElement("section");
+        reviewSection.className = "container section product-reviews";
+        reviewSection.innerHTML =
+          '<div><span class="eyebrow">Karachi customer feedback</span><h2>Customer Reviews</h2></div><div data-review-list><p>No reviews yet — be the first to review this bouquet.</p></div><form data-review-form><div class="form-row"><label>Rating<select class="field" name="rating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Fair</option><option value="1">1 — Poor</option></select></label><label>Review title<input class="field" name="title" maxlength="80" placeholder="e.g. Crisp notes & on-time DHA delivery"></label></div><label>Your review<textarea class="field" name="body" rows="4" required maxlength="600" placeholder="Share how the bouquet looked and arrived..."></textarea></label><button class="btn btn-primary" type="submit">Submit Review</button><small>Reviews appear after studio verification.</small></form>';
+        document.querySelector(".product-detail")?.after(reviewSection);
+
+        if (window.KarachiBouquetDB?.configured) {
+          window.KarachiBouquetDB.client
+            .from("product_reviews")
+            .select("*")
+            .eq("product_id", product.id)
+            .eq("approved", true)
+            .then(({ data }) => {
+              reviewSection.querySelector("[data-review-list]").innerHTML =
+                data?.length
+                  ? data
+                      .map(
+                        (review) =>
+                          `<article class="review-item"><strong>${"★".repeat(review.rating)} ${contentEscape(review.title || "")}</strong><p>${contentEscape(review.body || "")}</p></article>`,
+                      )
+                      .join("")
+                  : "<p>No approved reviews yet.</p>";
+            });
+          reviewSection
+            .querySelector("[data-review-form]")
+            .addEventListener("submit", async (event) => {
+              event.preventDefault();
+              const session = await window.KarachiBouquetDB.session();
+              if (!session) {
+                location.href = `/auth?next=product&slug=${encodeURIComponent(product.slug)}`;
+                return;
+              }
+              const values = new FormData(event.currentTarget);
+              const { error } = await window.KarachiBouquetDB.client
+                .from("product_reviews")
+                .upsert({
+                  product_id: product.id,
+                  user_id: session.user.id,
+                  rating: Number(values.get("rating")),
+                  title: values.get("title"),
+                  body: values.get("body"),
+                  approved: false,
+                });
+              showToast(
+                error ? error.message : "Review submitted for approval.",
+              );
+              if (!error) event.currentTarget.reset();
+            });
+        } else {
+          const key = `kb_local_reviews_${product.id}`;
+          const localReviews = JSON.parse(localStorage.getItem(key) || "[]");
+          if (localReviews.length) {
+            reviewSection.querySelector("[data-review-list]").innerHTML =
+              localReviews
+                .map(
+                  (review) =>
+                    `<article class="review-item"><strong>${"★".repeat(review.rating)} ${contentEscape(review.title || "")}</strong><p>${contentEscape(review.body)}</p><small>Pending verification</small></article>`,
+                )
+                .join("");
+          }
+          reviewSection
+            .querySelector("[data-review-form]")
+            .addEventListener("submit", (event) => {
+              event.preventDefault();
+              const values = new FormData(event.currentTarget);
+              localReviews.push({
+                id: crypto.randomUUID(),
+                rating: Number(values.get("rating")),
+                title: values.get("title"),
+                body: values.get("body"),
+                approved: false,
+              });
+              localStorage.setItem(key, JSON.stringify(localReviews));
+              const queue = JSON.parse(
+                localStorage.getItem(STORAGE_KEYS.reviews) || "[]",
+              );
+              queue.push({
+                ...localReviews.at(-1),
+                product_id: product.id,
+                product_name: product.name,
+              });
+              localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(queue));
+              showToast("Review submitted for verification.");
+              event.currentTarget.reset();
+            });
+        }
+      }
+    }
+  }
+
+  // Active nav highlight
+  document.querySelectorAll("[data-page-link]").forEach((link) => {
+    if (link.dataset.pageLink === page) link.classList.add("active");
+  });
+
+  // Account button in nav
+  let currentSession = null;
+  try {
+    currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.session));
+  } catch {}
+  const accountHref =
+    currentSession && ["admin", "super_admin"].includes(currentSession.role)
+      ? "/admin"
+      : "/auth";
+  const navActions = document.querySelector(".nav-actions");
+  if (navActions && !navActions.querySelector("[data-account-link]")) {
+    const accountLink = document.createElement("a");
+    accountLink.className = "account-link";
+    accountLink.dataset.accountLink = "";
+    accountLink.href = accountHref;
+    accountLink.setAttribute(
+      "aria-label",
+      currentSession ? "Open account" : "Sign in or create account",
+    );
+    accountLink.innerHTML = `<span class="material-symbols-outlined">${currentSession ? "account_circle" : "login"}</span>`;
+    navActions.appendChild(accountLink);
+  }
+  const mobileNav = document.querySelector("[data-mobile-panel] nav");
+  if (mobileNav && !mobileNav.querySelector("[data-account-link]")) {
+    const mobileAccount = document.createElement("a");
+    mobileAccount.dataset.accountLink = "";
+    mobileAccount.href = accountHref;
+    mobileAccount.textContent =
+      currentSession && ["admin", "super_admin"].includes(currentSession.role)
+        ? "Admin Dashboard"
+        : currentSession
+          ? "My Account"
+          : "Sign in / Create account";
+    mobileNav.insertBefore(mobileAccount, mobileNav.lastElementChild);
+  }
+
+  // WhatsApp direct links
+  document.querySelectorAll("[data-whatsapp]").forEach((link) => {
+    const item = link.dataset.item || "Karachi Bouquet custom order";
+    const customMessage = link.dataset.whatsappMessage;
+    link.setAttribute(
+      "href",
+      whatsappUrl(
+        customMessage ||
+          `Assalam-o-Alaikum Karachi Bouquet! I would like to inquire about ${item}. Please share pricing & same-day Karachi delivery details.`,
+      ),
+    );
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noreferrer");
+  });
+
+  // Mobile drawer menu
+  const menuButton = document.querySelector("[data-menu-button]");
+  const mobilePanel = document.querySelector("[data-mobile-panel]");
+  if (menuButton && mobilePanel) {
+    const setMenuOpen = (isOpen) => {
+      mobilePanel.classList.toggle("open", isOpen);
+      document.body.classList.toggle("menu-open", isOpen);
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.querySelector(".material-symbols-outlined").textContent = isOpen
+        ? "close"
+        : "menu";
+    };
+    const closeButton = document.createElement("button");
+    closeButton.className = "mobile-panel-close";
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Close menu");
+    closeButton.innerHTML =
+      '<span class="material-symbols-outlined">close</span>';
+    mobilePanel.prepend(closeButton);
+    menuButton.addEventListener("click", () =>
+      setMenuOpen(!mobilePanel.classList.contains("open")),
+    );
+    closeButton.addEventListener("click", () => setMenuOpen(false));
+    mobilePanel
+      .querySelectorAll("a")
+      .forEach((link) =>
+        link.addEventListener("click", () => setMenuOpen(false)),
+      );
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mobilePanel.classList.contains("open")) {
+        setMenuOpen(false);
+        menuButton.focus();
+      }
+    });
+  }
+
+  // Accordions & FAQs
+  document.querySelectorAll("[data-accordion-trigger]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const item = trigger.closest("[data-accordion-item]");
+      item.classList.toggle("open");
+      const icon = trigger.querySelector(".material-symbols-outlined");
+      if (icon) {
+        icon.textContent = item.classList.contains("open")
+          ? "expand_less"
+          : "expand_more";
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-faq-trigger]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const item = trigger.closest(".faq-item");
+      item.classList.toggle("open");
+      const icon = trigger.querySelector(".material-symbols-outlined");
+      if (icon) {
+        icon.textContent = item.classList.contains("open") ? "remove" : "add";
+      }
+    });
+  });
+
+  // Gallery thumbnail switcher (delegated so dynamically rendered thumbs work)
+  document.addEventListener("click", (event) => {
+    const thumb = event.target.closest("[data-gallery-thumb]");
+    if (!thumb) return;
+    const main = document.querySelector("[data-gallery-main]");
+    const image = thumb.querySelector("img");
+    if (!main || !image) return;
+    main.src = image.src;
+    main.alt = image.alt;
+    document
+      .querySelectorAll("[data-gallery-thumb]")
+      .forEach((item) => item.classList.remove("active"));
+    thumb.classList.add("active");
+  });
+
+  // Products catalog filter & search (`products.html`)
+  const filterButtons = document.querySelectorAll("[data-filter]");
+  const productCards = [...document.querySelectorAll("[data-storefront-grid] [data-product-card]")];
+  let activeFilter = "all";
+  let searchTerm = (searchParams.get("q") || "").trim().toLowerCase();
+
+  const updateProductVisibility = () => {
+    productCards.forEach((card) => {
+      const categories = (card.dataset.category || "").split(" ");
+      const title = card.querySelector("h3")?.textContent.toLowerCase() || "";
+      const badge =
+        card.querySelector(".product-badge")?.textContent.toLowerCase() || "";
+      const matchesSearch =
+        !searchTerm ||
+        title.includes(searchTerm) ||
+        categories.some((cat) => cat.includes(searchTerm)) ||
+        badge.includes(searchTerm);
+      const visible =
+        (activeFilter === "all" || categories.includes(activeFilter)) &&
+        matchesSearch;
+      card.style.display = visible ? "" : "none";
+    });
+  };
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      filterButtons.forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      activeFilter = button.dataset.filter;
+      updateProductVisibility();
+    });
+  });
+
+  document.querySelectorAll("[data-search-products]").forEach((input) => {
+    if (searchTerm) input.value = searchTerm;
+    input.addEventListener("input", () => {
+      searchTerm = input.value.trim().toLowerCase();
+      updateProductVisibility();
+    });
+  });
+
+  if (productCards.length) updateProductVisibility();
+
+  // Contact form -> WhatsApp
+  document.querySelectorAll("[data-contact-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const message = [
+        `Assalam-o-Alaikum ${STORE_BRAND.name}!`,
+        `Name: ${data.get("name")}`,
+        `Phone / WhatsApp: ${data.get("phone")}`,
+        `Email: ${data.get("email") || "Not provided"}`,
+        `Topic: ${data.get("topic")}`,
+        `Message: ${data.get("message")}`,
+      ].join("\n");
+      window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
+      showToast("Your message is ready in WhatsApp.");
+    });
+  });
+
+  // Share buttons & popovers
+  document.querySelectorAll("[data-copy-link]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Link copied.");
+      } catch {
+        showToast("Copy the link from your browser address bar.");
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-share-platform]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const platform = button.dataset.sharePlatform;
+      const container = button.closest("[data-share-title]");
+      const title = container?.dataset.shareTitle || document.title;
+      const url = window.location.href;
+      const encodedUrl = encodeURIComponent(url);
+      const encodedText = encodeURIComponent(`${title} — ${url}`);
+      if (platform === "facebook") {
+        window.open(
+          `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+          "_blank",
+          "noopener,noreferrer,width=720,height=560",
+        );
+      } else if (platform === "whatsapp") {
+        window.open(
+          `https://wa.me/?text=${encodedText}`,
+          "_blank",
+          "noopener,noreferrer",
+        );
+      } else if (platform === "instagram") {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Link copied for your Instagram story or DM.");
+        } catch {
+          showToast("Copy this page link and share it on Instagram.");
+        }
+        window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+      } else if (platform === "native" && navigator.share) {
+        try {
+          await navigator.share({ title, text: title, url });
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            showToast("Sharing is not available in this browser.");
+          }
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Link copied.");
+        } catch {
+          showToast("Copy the link from your browser address bar.");
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-share-menu]").forEach((menu) => {
+    const toggle = menu.querySelector("[data-share-toggle]");
+    const popover = menu.querySelector("[data-share-popover]");
+    if (!toggle || !popover) return;
+    toggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const willOpen = popover.hidden;
+      document
+        .querySelectorAll("[data-share-popover]")
+        .forEach((item) => (item.hidden = true));
+      document
+        .querySelectorAll("[data-share-toggle]")
+        .forEach((item) => item.setAttribute("aria-expanded", "false"));
+      popover.hidden = !willOpen;
+      toggle.setAttribute("aria-expanded", String(willOpen));
+    });
+    popover.addEventListener("click", (event) => event.stopPropagation());
+  });
+  document.addEventListener("click", () => {
+    document
+      .querySelectorAll("[data-share-popover]")
+      .forEach((item) => (item.hidden = true));
+    document
+      .querySelectorAll("[data-share-toggle]")
+      .forEach((item) => item.setAttribute("aria-expanded", "false"));
+  });
+
+  // Hero slider
+  document.querySelectorAll("[data-hero-slider]").forEach((slider) => {
+    const slides = [...slider.querySelectorAll(".hero-slide")];
+    const dots = [...slider.querySelectorAll("[data-hero-dot]")];
+    if (slides.length < 2) return;
+    let current = Math.max(
+      0,
+      slides.findIndex((slide) => slide.classList.contains("active")),
+    );
+    let timer = null;
+    let paused = false;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const showSlide = (index) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, pos) =>
+        slide.classList.toggle("active", pos === current),
+      );
+      dots.forEach((dot, pos) => {
+        dot.classList.toggle("active", pos === current);
+        dot.setAttribute("aria-current", pos === current ? "true" : "false");
+      });
+    };
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = null;
+    };
+    const schedule = () => {
+      stop();
+      if (paused || reduceMotion.matches || document.hidden) return;
+      timer = window.setTimeout(() => {
+        showSlide(current + 1);
+        schedule();
+      }, 4800);
+    };
+    dots.forEach((dot, index) =>
+      dot.addEventListener("click", () => {
+        showSlide(index);
+        schedule();
+      }),
+    );
+    slider.addEventListener("mouseenter", () => {
+      paused = true;
+      stop();
+    });
+    slider.addEventListener("mouseleave", () => {
+      paused = false;
+      schedule();
+    });
+    document.addEventListener("visibilitychange", schedule);
+    showSlide(current);
+    schedule();
+  });
+
+  // Payment detail copy & receipt submission
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        showToast("Payment detail copied.");
+      } catch {
+        showToast("Please select and copy this detail manually.");
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-payment-slip]").forEach((form) => {
+    const input = form.querySelector("[data-slip-file]");
+    const name = form.querySelector("[data-slip-name]");
+    input?.addEventListener("change", () => {
+      const file = input.files?.[0];
+      name.textContent = file ? file.name : "No file selected";
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        showToast("Please select a file smaller than 10 MB.");
+        return;
+      }
+      const message = `${STORE_BRAND.name} Payment Receipt\nCustomer: ${data.get("customer")}\nAmount: PKR ${Number(data.get("amount") || 0).toLocaleString("en-PK")}\nMethod: ${data.get("method")}`;
+      if (window.KarachiBouquetDB?.configured) {
+        try {
+          const session = await window.KarachiBouquetDB.session();
+          if (session) {
+            const path = `${session.user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-z0-9.]+/gi, "-")}`;
+            await window.KarachiBouquetDB.upload("payment-slips", file, path);
+            await window.KarachiBouquetDB.save("payment_confirmations", {
+              customer_id: session.user.id,
+              customer_name: data.get("customer"),
+              amount: Number(data.get("amount")),
+              method: data.get("method"),
+              slip_path: path,
+              status: "pending_verification",
+            });
+            showToast("Payment slip securely submitted for verification.");
+            form.reset();
+            name.textContent = "No file selected";
+            return;
+          }
+        } catch (error) {
+          showToast(
+            error.message || "Secure upload failed; opening WhatsApp instead.",
+          );
+        }
+      }
+      window.open(
+        whatsappUrl(`${message}\nI will attach the payment screenshot here.`),
+        "_blank",
+        "noopener,noreferrer",
+      );
+      showToast(
+        "WhatsApp opened — please attach your payment screenshot before sending.",
+      );
+    });
+  });
+
+  // Analytics click tracking
+  document.addEventListener("click", (event) => {
+    const whatsapp = event.target.closest("[data-whatsapp]");
+    const share = event.target.closest("[data-share-platform]");
+    if (whatsapp) {
+      window.KarachiBouquetDB?.track(
+        "whatsapp_order_click",
+        { label: whatsapp.dataset.item || whatsapp.textContent.trim() },
+        "page",
+        location.pathname,
+      ).catch(() => {});
+    }
+    if (share) {
+      window.KarachiBouquetDB?.track(
+        "share_click",
+        { platform: share.dataset.sharePlatform },
+        "page",
+        location.pathname,
+      ).catch(() => {});
+    }
+  });
+});

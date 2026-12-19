@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-PK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sign In or Create Account | Karachi Bouquet</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body class="auth-body">
+    <main class="auth-layout">
+      <section class="auth-brand-panel">
+        <a href="index.html" class="auth-brand">Karachi Bouquet</a>
+        <div>
+          <span>Karachi's luxury gifting studio</span>
+          <h1>Handcrafted bouquets, delivered fresh across Karachi.</h1>
+          <p>
+            Save your favorite Money, Chocolate, and Snack Bouquets, track order confirmations, and manage your studio storefront.
+          </p>
+        </div>
+        <ul>
+          <li><span class="material-symbols-outlined">payments</span>Crisp PKR notes folded with zero glue</li>
+          <li><span class="material-symbols-outlined">local_shipping</span>Same-day delivery across Karachi</li>
+          <li><span class="material-symbols-outlined">chat</span>Instant WhatsApp order confirmation</li>
+        </ul>
+      </section>
+      <section class="auth-card">
+        <div class="auth-tabs">
+          <button class="active" type="button" data-auth-tab="signin">Sign in</button>
+          <button type="button" data-auth-tab="signup">Create account</button>
+        </div>
+        <div class="auth-message" data-auth-message hidden></div>
+
+        <form class="auth-form active" data-auth-form="signin">
+          <div class="auth-heading">
+            <h2>Welcome back</h2>
+            <p>Sign in to manage your saved bouquets or store admin portal.</p>
+          </div>
+          <label>Email address
+            <div class="auth-field">
+              <span class="material-symbols-outlined">mail</span>
+              <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+            </div>
+          </label>
+          <label>Password
+            <div class="auth-field">
+              <span class="material-symbols-outlined">lock</span>
+              <input type="password" name="password" autocomplete="current-password" required placeholder="Enter your password" />
+              <button type="button" data-toggle-password aria-label="Show password">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+          </label>
+          <button class="auth-submit" type="submit">
+            Sign in <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </form>
+
+        <form class="auth-form" data-auth-form="signup">
+          <div class="auth-heading">
+            <h2>Create your account</h2>
+            <p>Join Karachi Bouquet to save favorite gifts and view order updates.</p>
+          </div>
+          <fieldset>
+            <legend>Account type</legend>
+            <div class="role-options">
+              <label>
+                <input type="radio" name="role" value="customer" checked />
+                <span><i class="material-symbols-outlined">person</i><strong>Customer</strong><small>Save bouquets and track deliveries.</small></span>
+              </label>
+              <label>
+                <input type="radio" name="role" value="admin" />
+                <span><i class="material-symbols-outlined">admin_panel_settings</i><strong>Store Admin</strong><small>Apply for approved store access.</small></span>
+              </label>
+            </div>
+          </fieldset>
+          <label>Full name
+            <div class="auth-field">
+              <span class="material-symbols-outlined">person</span>
+              <input type="text" name="name" autocomplete="name" required placeholder="Your full name" />
+            </div>
+          </label>
+          <label>Email address
+            <div class="auth-field">
+              <span class="material-symbols-outlined">mail</span>
+              <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+            </div>
+          </label>
+          <label>WhatsApp / Phone number
+            <div class="auth-field">
+              <span class="material-symbols-outlined">call</span>
+              <input type="tel" name="phone" autocomplete="tel" required placeholder="+92 300 1234567" />
+            </div>
+          </label>
+          <label>Password
+            <div class="auth-field">
+              <span class="material-symbols-outlined">lock</span>
+              <input type="password" name="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" />
+              <button type="button" data-toggle-password aria-label="Show password">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+            <small>Use 8+ characters with a letter, number, and symbol.</small>
+          </label>
+          <label class="terms">
+            <input type="checkbox" required />
+            <span>I agree to Karachi Bouquet's Terms &amp; Conditions and Privacy Policy.</span>
+          </label>
+          <button class="auth-submit" type="submit">
+            Create account <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </form>
+
+        <a class="auth-back" href="index.html">
+          <span class="material-symbols-outlined">arrow_back</span>Back to Karachi Bouquet
+        </a>
+      </section>
+    </main>
+    <script type="module" src="auth-entry.js"></script>
+  </body>
+</html>

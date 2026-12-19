@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Karachi Bouquet">
+  <rect width="64" height="64" rx="16" fill="#0F3D2E"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#B88A44" stroke-width="2.2"/>
+  <path d="M22 44V20h4.5v10.2L35.8 20h5.4l-9.6 10.6L42 44h-5.6l-8.1-10.3-1.8 1.9V44H22Z" fill="#FAF7F2"/>
+  <circle cx="43.5" cy="22.5" r="3.5" fill="#C96A7B"/>
+  <path d="M40 44h6c3.5 0 6-2 6-5.2 0-2.1-1.1-3.6-3-4.3 1.4-.7 2.2-2 2.2-3.6 0-2.6-2-4.4-5.2-4.4h-6V44Z" fill="#B88A44" opacity="0.22"/>
+</svg>

@@ -1,0 +1,61 @@
+export const STORE_BRAND = Object.freeze({
+  name: "Karachi Bouquet",
+  shortName: "Karachi Bouquet",
+  tagline: "Handcrafted Money, Chocolate & Snack Bouquets Delivered Across Karachi",
+  city: "Karachi",
+  country: "Pakistan",
+  currency: "PKR",
+  currencySymbol: "PKR",
+  locale: "en-PK",
+  orderPrefix: "KB",
+  supportHours: "10:00 AM – 11:00 PM PKT (Daily)",
+  sameDayCutoff: "6:00 PM PKT",
+});
+
+export const STORAGE_KEYS = Object.freeze({
+  inventory: "kb_inventory_v1",
+  categories: "kb_categories_v1",
+  pages: "kb_pages_v1",
+  events: "kb_events_v1",
+  comingSoon: "kb_coming_v1",
+  blogs: "kb_blogs_v1",
+  orders: "kb_orders_v1",
+  payments: "kb_payments_v1",
+  reviews: "kb_reviews_v1",
+  users: "kb_users_v1",
+  session: "kb_session_v1",
+  settings: "kb_global_settings_v1",
+  analytics: "kb_analytics_v1",
+  integrations: "kb_integrations_v1",
+  consent: "kb_consent_v1",
+  attribution: "kb_attribution_v1",
+  sessionId: "kb_sid",
+});
+
+export const KARACHI_DELIVERY_AREAS = Object.freeze([
+  { id: "dha-clifton", label: "DHA Phases 1–8 & Clifton", fee: 350, eta: "2–4 hours (Same-day)" },
+  { id: "pechs-bahadurabad", label: "PECHS, Bahadurabad & Tariq Road", fee: 300, eta: "2–4 hours (Same-day)" },
+  { id: "gulshan-johar", label: "Gulshan-e-Iqbal & Gulistan-e-Johar", fee: 300, eta: "2–4 hours (Same-day)" },
+  { id: "north-nazimabad", label: "North Nazimabad & Federal B Area", fee: 350, eta: "3–5 hours (Same-day)" },
+  { id: "kda-karsaz", label: "KDA Scheme 1, Karsaz & Tipu Sultan", fee: 300, eta: "2–4 hours (Same-day)" },
+  { id: "malir-cantt", label: "Malir Cantt & Model Colony", fee: 450, eta: "3–5 hours (Same-day)" },
+  { id: "shahrah-e-faisal", label: "Shahrah-e-Faisal, Nursery & Saddar", fee: 300, eta: "2–4 hours (Same-day)" },
+  { id: "korangi-landhi", label: "Korangi, Defence View & Qayyumabad", fee: 400, eta: "3–5 hours (Same-day)" },
+  { id: "bahria-town", label: "Bahria Town Karachi", fee: 850, eta: "Next-day / Scheduled" },
+  { id: "other-karachi", label: "Other Karachi Area (Confirm on WhatsApp)", fee: 400, eta: "Confirmed on WhatsApp" },
+]);
+
+export const PAYMENT_METHODS = Object.freeze([
+  "Cash on Delivery (Karachi — up to PKR 15,000)",
+  "Bank Transfer (Meezan / HBL / IBFT)",
+  "JazzCash",
+  "EasyPaisa",
+  "SadaPay / NayaPay",
+]);
+
+export const PKR_DENOMINATIONS = Object.freeze([50, 100, 500, 1000, 5000]);
+
+export function formatPKR(amount) {
+  const num = Math.round(Number(amount || 0));
+  return `PKR ${num.toLocaleString("en-PK")}`;
+}
