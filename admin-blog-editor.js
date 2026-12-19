@@ -34,7 +34,7 @@ function editorMarkup(options = {}) {
     <div class="blog-editor-toolbar">
       ${commandIcons.slice(0, 2).map(button).join("")}
       <select data-editor-block aria-label="Text style"><option value="p">Paragraph</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="h4">Heading 4</option><option value="blockquote">Quote</option></select>
-      <select data-editor-font aria-label="Font family"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Tahoma">Tahoma</option><option value="'Noto Nastaliq Urdu'">Nastaliq Urdu</option></select>
+      <select data-editor-font aria-label="Font family"><option value="Roboto">Roboto</option><option value="'Noto Nastaliq Urdu'">Nastaliq Urdu</option></select>
       <select data-editor-size aria-label="Font size"><option value="3">16px</option><option value="4">18px</option><option value="5">24px</option></select>
       ${commandIcons.slice(2).map(button).join("")}
     </div>

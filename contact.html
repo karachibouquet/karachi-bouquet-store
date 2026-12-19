@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact &amp; Custom Orders | Karachi Bouquet</title>
   <meta name="description" content="Contact Karachi Bouquet on WhatsApp for same-day Karachi delivery, custom PKR money denominations, corporate hampers, and wedding orders.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Roboto:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="contact">
@@ -59,13 +62,29 @@
       </section>
 
       <section class="section">
-        <div class="container contact-grid">
-          <div class="contact-card">
-            <h2>Send a Custom Bouquet Inquiry</h2>
-            <p>Fill out your occasion details and send them straight to our Karachi Bouquet WhatsApp desk.</p>
-            <form class="contact-form" data-contact-form>
+        <div class="container contact-layout">
+          <div class="contact-aside">
+            <h2>Karachi Bouquet Studio</h2>
+            <p>Direct WhatsApp support for bespoke cash denominations, chilled chocolate deliveries, and wedding or corporate bulk gifting.</p>
+            <div class="info-stack">
+              <div class="info-card"><span class="material-symbols-outlined">schedule</span><div><h4>Studio Hours</h4><p>Open daily 10:00 AM – 11:00 PM PKT. Same-day Karachi delivery cutoff is 6:00 PM PKT.</p></div></div>
+              <div class="info-card"><span class="material-symbols-outlined">location_on</span><div><h4>Service Area</h4><p>DHA Phases 1–8, Clifton, PECHS, Bahadurabad, Gulshan-e-Iqbal, Gulistan-e-Johar, North Nazimabad, Karsaz, Malir Cantt &amp; Bahria Town Karachi.</p></div></div>
+              <div class="info-card"><span class="material-symbols-outlined">payments</span><div><h4>Advance &amp; COD Info</h4><p>COD available up to PKR 15,000 for chocolate/snack bouquets. Cash denominations for Money Bouquets are paid via IBFT / JazzCash / EasyPaisa.</p></div></div>
+            </div>
+            <a class="btn btn-primary" style="width:fit-content;margin-top:8px;" href="#" data-whatsapp data-item="direct WhatsApp support">Chat Directly on WhatsApp</a>
+          </div>
+
+          <form class="contact-form" data-contact-form>
+            <div>
+              <span class="eyebrow">Custom Bouquet Inquiry</span>
+              <h2>Send a Custom Bouquet Inquiry</h2>
+              <p class="form-note" style="margin-top:6px;">Fill out your occasion details and send them straight to our Karachi Bouquet WhatsApp desk.</p>
+            </div>
+            <div class="form-grid">
               <label>Full Name <input class="field" name="name" required placeholder="Your full name"></label>
               <label>WhatsApp / Mobile Number <input class="field" name="phone" type="tel" required placeholder="0300-1234567"></label>
+            </div>
+            <div class="form-grid">
               <label>Email (Optional) <input class="field" name="email" type="email" placeholder="you@example.com"></label>
               <label>Inquiry Topic
                 <select class="field" name="topic">
@@ -76,17 +95,10 @@
                   <option value="Order Support">Existing Order Support</option>
                 </select>
               </label>
-              <label>Message <textarea class="field" name="message" rows="4" required placeholder="Share your occasion, budget in PKR, Karachi delivery area, and preferred date..."></textarea></label>
-              <button class="btn btn-whatsapp" type="submit"><span class="material-symbols-outlined">chat</span>Send Message on WhatsApp</button>
-            </form>
-          </div>
-
-          <div class="info-stack">
-            <div class="info-card"><span class="material-symbols-outlined">schedule</span><div><h4>Studio Hours</h4><p>Open daily 10:00 AM – 11:00 PM PKT. Same-day Karachi delivery cutoff is 6:00 PM PKT.</p></div></div>
-            <div class="info-card"><span class="material-symbols-outlined">location_on</span><div><h4>Service Area</h4><p>Delivering across DHA, Clifton, PECHS, Bahadurabad, Gulshan-e-Iqbal, Gulistan-e-Johar, North Nazimabad, Karsaz, Malir Cantt &amp; Bahria Town Karachi.</p></div></div>
-            <div class="info-card"><span class="material-symbols-outlined">payments</span><div><h4>Advance &amp; COD Info</h4><p>COD available up to PKR 15,000 for chocolate/snack bouquets. Cash denominations for Money Bouquets are paid via IBFT / JazzCash / EasyPaisa.</p></div></div>
-            <a class="btn btn-primary" href="#" data-whatsapp data-item="direct WhatsApp support">Chat Directly on WhatsApp</a>
-          </div>
+            </div>
+            <label>Message <textarea class="field" name="message" rows="4" required placeholder="Share your occasion, budget in PKR, Karachi delivery area, and preferred date..."></textarea></label>
+            <button class="btn btn-whatsapp" type="submit"><span class="material-symbols-outlined">chat</span>Send Message on WhatsApp</button>
+          </form>
         </div>
       </section>
     </main>

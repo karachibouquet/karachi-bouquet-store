@@ -1,4 +1,6 @@
 :root {
+  --font-sans: "Roboto", system-ui, -apple-system, sans-serif;
+  --font-display: "Roboto", system-ui, -apple-system, sans-serif;
   --surface: #FAF7F2;
   --surface-soft: #F3EDE2;
   --surface-mid: #EAE1D2;
@@ -30,12 +32,14 @@
   box-sizing: border-box;
 }
 
-h1, h2, h3 {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  overflow-wrap: anywhere;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -43,11 +47,11 @@ body {
   min-height: 100vh;
   background: var(--surface);
   color: var(--text);
-  font-family: "Plus Jakarta Sans", "Roboto", Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
   letter-spacing: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body.menu-open {
@@ -1152,21 +1156,25 @@ button {
 }
 
 .thumb {
+  position: relative;
   overflow: hidden;
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
   padding: 0;
+  cursor: pointer;
 }
 
 .thumb.active {
   border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(15, 61, 46, 0.16);
 }
 
 .thumb img {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
+  pointer-events: none;
 }
 
 .detail-copy {
@@ -2297,28 +2305,30 @@ button {
 .wishlist-button{min-width:92px;border:1px solid var(--outline);background:white;color:var(--primary)}.wishlist-button .material-symbols-outlined{font-size:18px}.policy-content{max-width:860px}.policy-content h2{margin:32px 0 8px;font-size:24px}.policy-content p{color:var(--muted);line-height:1.75}
 .product-reviews{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.7fr);gap:28px}.product-reviews>[data-review-list]{grid-column:1}.product-reviews form{grid-column:2;grid-row:1/3;display:grid;gap:12px;border:1px solid var(--outline);border-radius:var(--radius-sm);background:white;padding:20px}.review-item{border-bottom:1px solid var(--outline);padding:14px 0}.review-item strong{color:var(--secondary)}.review-item p{margin:6px 0;color:var(--muted)}@media(max-width:760px){.product-reviews{grid-template-columns:1fr}.product-reviews form,.product-reviews>[data-review-list]{grid-column:auto;grid-row:auto}}
 
-/* Karachi Bouquet typography & tabular PKR numerals */
+/* Karachi Bouquet unified Roboto typography & tabular PKR numerals */
 body,
 button,
 input,
 select,
 textarea {
-  font-family: "Plus Jakarta Sans", "Roboto", Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .brand {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-display);
   color: var(--primary);
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  letter-spacing: -0.01em;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  min-width: 0;
 }
 
 .brand .brand-accent {
   color: var(--secondary);
-  font-style: italic;
-  font-weight: 600;
+  font-style: normal;
+  font-weight: 700;
 }
 
 .price,
@@ -2366,6 +2376,7 @@ textarea {
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
+  min-width: 0;
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 
@@ -2412,13 +2423,15 @@ textarea {
   flex-direction: column;
   gap: 8px;
   padding: 20px;
+  min-width: 0;
 }
 
 .category-card-body h3 {
   margin: 0;
   color: var(--primary);
-  font-size: 22px !important;
-  line-height: 1.25;
+  font-size: clamp(1.0625rem, 1.8vw, 1.375rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .category-card-body p {
@@ -2598,100 +2611,144 @@ textarea {
   opacity: 0.55;
 }
 
+/* Unified Roboto typography scale & overflow guards */
+body:not(.admin-body),
 body:not(.admin-body) h1,
 body:not(.admin-body) h2,
-body:not(.admin-body) h3 {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
+body:not(.admin-body) h3,
+body:not(.admin-body) h4,
+body:not(.admin-body) h5,
+body:not(.admin-body) h6,
+body:not(.admin-body) .brand,
+body:not(.admin-body) button,
+body:not(.admin-body) input,
+body:not(.admin-body) select,
+body:not(.admin-body) textarea {
+  font-family: var(--font-display) !important;
+}
+
+body:not(.admin-body) h1,
+body:not(.admin-body) h2,
+body:not(.admin-body) h3,
+body:not(.admin-body) h4,
+body:not(.admin-body) h5,
+body:not(.admin-body) h6 {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  min-width: 0;
 }
 
 body:not(.admin-body) h1 {
-  font-size: 48px !important;
-  line-height: 1.12;
+  font-size: clamp(1.625rem, 4vw, 2.5rem) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.015em;
+  font-weight: 700;
 }
 
 body:not(.admin-body) h2 {
-  font-size: 36px !important;
-  line-height: 1.18;
+  font-size: clamp(1.25rem, 2.6vw, 1.875rem) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em;
+  font-weight: 700;
 }
 
 body:not(.admin-body) h3 {
-  font-size: 26px !important;
-  line-height: 1.24;
+  font-size: clamp(1.0625rem, 1.8vw, 1.375rem) !important;
+  line-height: 1.3 !important;
+  font-weight: 700;
 }
 
 body:not(.admin-body) h4 {
-  font-size: 20px !important;
-  line-height: 1.3;
+  font-size: clamp(1rem, 1.4vw, 1.125rem) !important;
+  line-height: 1.35 !important;
+  font-weight: 700;
 }
 
-body:not(.admin-body) h5 {
-  font-size: 18px !important;
-  line-height: 1.35;
-}
-
+body:not(.admin-body) h5,
 body:not(.admin-body) h6 {
-  font-size: 16px !important;
-  line-height: 1.4;
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+  font-weight: 700;
 }
 
 body:not(.admin-body) p {
-  font-size: 17px !important;
-  line-height: 1.6;
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+  overflow-wrap: anywhere;
 }
 
 body:not(.admin-body) small {
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
   line-height: 1.45;
 }
 
-body:not(.admin-body) :is(.product-card, .blog-card, .coming-card) h3,
-body:not(.admin-body) :is(.product-card, .blog-card, .coming-card, .testimonial, .info-card) p,
-body:not(.admin-body) .detail-description,
-body:not(.admin-body) .product-body p {
-  font-size: 16px !important;
-  line-height: 1.5;
+body:not(.admin-body) .product-card .price,
+body:not(.admin-body) .mini-product .price,
+body:not(.admin-body) .order-summary strong {
+  font-size: 1rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+body:not(.admin-body) .detail-price .price {
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flex & grid heading container overflow guards */
+.hero-inner,
+.hero-content,
+.page-hero .container,
+.section-heading,
+.section-heading > div,
+.gallery-section-heading,
+.gallery-section-heading > div,
+.detail-title-row,
+.detail-title-row > div,
+.category-card-body,
+.product-card,
+.product-body,
+.blog-body,
+.blog-lead-copy,
+.article-heading,
+.article-content,
+.conversion-preview-grid > div,
+.contact-aside,
+.contact-form,
+.contact-form > div,
+.benefit > div,
+.trust-item > div,
+.step > div,
+.info-card > div,
+.stock-card > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined" !important;
 }
 
-@media (max-width: 760px) {
-  body:not(.admin-body) h1,
-  body:not(.admin-body) h2,
-  body:not(.admin-body) h3 {
-    font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
+@media (max-width: 680px) {
+  .container {
+    width: calc(100% - 28px);
   }
 
-  body:not(.admin-body) h1 {
-    font-size: 34px !important;
+  .category-select-controls {
+    width: 100%;
   }
 
-  body:not(.admin-body) h2 {
-    font-size: 28px !important;
+  .category-select-controls select {
+    min-width: 0;
+    width: 100%;
   }
 
-  body:not(.admin-body) h3 {
-    font-size: 22px !important;
+  .conversion-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  body:not(.admin-body) h4 {
-    font-size: 19px !important;
-  }
-
-  body:not(.admin-body) h5 {
-    font-size: 17px !important;
-  }
-
-  body:not(.admin-body) h6 {
-    font-size: 16px !important;
-  }
-
-  body:not(.admin-body) p {
-    font-size: 16px !important;
-  }
-
-  body:not(.admin-body) small {
-    font-size: 14px !important;
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

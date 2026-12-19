@@ -129,7 +129,15 @@ function setCanonical(href) {
   canonical.href = href;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+const onReady = (fn) => {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fn, { once: true });
+  } else {
+    fn();
+  }
+};
+
+onReady(() => {
   const page = document.body.dataset.page || "";
   const searchParams = new URLSearchParams(window.location.search);
   const pathParts = window.location.pathname.split("/").filter(Boolean);
@@ -944,10 +952,29 @@ document.addEventListener("DOMContentLoaded", () => {
         thumbs.innerHTML = galleryList
           .map(
             (img, idx) =>
-              `<button class="thumb ${idx ? "" : "active"}" type="button" data-gallery-thumb><img src="${contentEscape(img.url)}" alt="${contentEscape(img.alt)}"></button>`,
+              `<button class="thumb ${idx ? "" : "active"}" type="button" data-gallery-thumb data-gallery-src="${contentEscape(img.url)}" data-gallery-alt="${contentEscape(img.alt)}" aria-pressed="${idx === 0 ? "true" : "false"}"><img src="${contentEscape(img.url)}" alt="${contentEscape(img.alt)}"></button>`,
           )
           .join("");
         thumbs.hidden = galleryList.length < 2;
+        thumbs.addEventListener("click", (event) => {
+          const thumb = event.target.closest("[data-gallery-thumb]");
+          if (!thumb || !mainImage) return;
+          const nextSrc =
+            thumb.dataset.gallerySrc ||
+            thumb.querySelector("img")?.getAttribute("src");
+          const nextAlt =
+            thumb.dataset.galleryAlt ||
+            thumb.querySelector("img")?.getAttribute("alt") ||
+            product.name;
+          if (!nextSrc) return;
+          mainImage.setAttribute("src", nextSrc);
+          mainImage.alt = nextAlt;
+          thumbs.querySelectorAll("[data-gallery-thumb]").forEach((item) => {
+            const active = item === thumb;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+        });
       }
 
       // Recommended bouquets
@@ -1096,6 +1123,20 @@ document.addEventListener("DOMContentLoaded", () => {
           quantityInput.value = String(quote.quantity);
           if (productPrice) {
             productPrice.textContent = formatPKR(quote.unitPrice);
+          }
+          const activeDiscount =
+            Number(product.comparePrice) > Number(quote.unitPrice || 0);
+          if (comparePrice) {
+            comparePrice.hidden = !activeDiscount;
+            comparePrice.textContent = activeDiscount
+              ? formatPKR(product.comparePrice)
+              : "";
+          }
+          if (discountBadge) {
+            discountBadge.hidden = false;
+            discountBadge.textContent = activeDiscount
+              ? `Save ${Math.round((1 - Number(quote.unitPrice) / Number(product.comparePrice)) * 100)}%`
+              : product.badge || "Handcrafted in Karachi";
           }
           if (breakdownHost) {
             if (quote.cashBreakdown) {
@@ -1249,19 +1290,13 @@ document.addEventListener("DOMContentLoaded", () => {
             "product",
             product.id,
           ).catch(() => {});
-          const opened = window.open(
+          window.open(
             `https://wa.me/${number}?text=${encodeURIComponent(lastMessage)}`,
             "_blank",
             "noopener,noreferrer",
           );
-          if (!opened) {
-            copyFallback.hidden = false;
-            statusNode.textContent =
-              "WhatsApp popup was blocked. Copy your order summary below and send it on WhatsApp.";
-          } else {
-            copyFallback.hidden = false;
-            statusNode.textContent = `Order ${id} prepared (${formatPKR(quote.payable)}). Completing on WhatsApp...`;
-          }
+          copyFallback.hidden = false;
+          statusNode.textContent = `Order ${id} prepared (${formatPKR(quote.payable)}). WhatsApp opened — you can also copy the order message below.`;
         });
 
         copyFallback?.addEventListener("click", async () => {
@@ -1558,14 +1593,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Gallery thumbnail switcher (delegated so dynamically rendered thumbs work)
+  // Fallback gallery thumbnail switcher for any static gallery outside product route
   document.addEventListener("click", (event) => {
     const thumb = event.target.closest("[data-gallery-thumb]");
-    if (!thumb) return;
+    if (!thumb || thumb.dataset.gallerySrc) return;
     const main = document.querySelector("[data-gallery-main]");
     const image = thumb.querySelector("img");
     if (!main || !image) return;
-    main.src = image.src;
+    main.setAttribute("src", image.getAttribute("src") || image.src);
     main.alt = image.alt;
     document
       .querySelectorAll("[data-gallery-thumb]")

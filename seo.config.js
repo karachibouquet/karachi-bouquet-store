@@ -232,7 +232,7 @@ export function seoHeadMarkup(page, siteUrl = SITE_CONFIG.url) {
     `<meta name="theme-color" content="#0F3D2E">`,
     `<link rel="preconnect" href="https://fonts.googleapis.com">`,
     `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
-    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap">`,
+    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Roboto:wght@400;500;700;900&display=swap">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `<script type="application/ld+json" data-seo-schema>${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>`,
   ].join("\n    ");

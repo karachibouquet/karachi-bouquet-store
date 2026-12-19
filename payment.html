@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payment Methods (PKR) | Karachi Bouquet</title>
   <meta name="description" content="Karachi Bouquet payment methods: Cash on Delivery in Karachi, Meezan/HBL Bank Transfer (IBFT), JazzCash, EasyPaisa, and SadaPay.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Roboto:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="payment">
@@ -79,27 +82,30 @@
             </div>
           </div>
 
-          <div class="contact-card" style="max-width:720px;margin:0 auto;">
-            <h2>Submit Payment Receipt</h2>
-            <p>Already transferred your order payment? Upload your screenshot or send your transfer reference directly to our WhatsApp desk for immediate confirmation.</p>
-            <form class="contact-form" data-payment-slip>
+          <form class="contact-form" style="max-width:720px;margin:0 auto;" data-payment-slip>
+            <div>
+              <span class="eyebrow">Receipt Verification</span>
+              <h2>Submit Payment Receipt</h2>
+              <p class="form-note" style="margin-top:6px;">Already transferred your order payment? Upload your screenshot or send your transfer reference directly to our WhatsApp desk for immediate confirmation.</p>
+            </div>
+            <div class="form-grid">
               <label>Customer / Order Name <input class="field" name="customer" required placeholder="Name used on WhatsApp order"></label>
               <label>Amount Transferred (PKR) <input class="field tabular-nums" name="amount" type="number" min="500" required placeholder="e.g. 7500"></label>
-              <label>Payment Method
-                <select class="field" name="method" required>
-                  <option value="Bank Transfer (IBFT / Raast)">Bank Transfer (IBFT / Raast)</option>
-                  <option value="JazzCash">JazzCash</option>
-                  <option value="EasyPaisa">EasyPaisa</option>
-                  <option value="SadaPay / NayaPay">SadaPay / NayaPay</option>
-                </select>
-              </label>
-              <label>Payment Screenshot (JPG, PNG or PDF, max 10 MB)
-                <input class="field" type="file" accept="image/*,.pdf" required data-slip-file>
-                <small data-slip-name>No file selected</small>
-              </label>
-              <button class="btn btn-whatsapp" type="submit"><span class="material-symbols-outlined">upload</span>Send Payment Confirmation</button>
-            </form>
-          </div>
+            </div>
+            <label>Payment Method
+              <select class="field" name="method" required>
+                <option value="Bank Transfer (IBFT / Raast)">Bank Transfer (IBFT / Raast)</option>
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="SadaPay / NayaPay">SadaPay / NayaPay</option>
+              </select>
+            </label>
+            <label>Payment Screenshot (JPG, PNG or PDF, max 10 MB)
+              <input class="field" type="file" accept="image/*,.pdf" required data-slip-file>
+              <small data-slip-name>No file selected</small>
+            </label>
+            <button class="btn btn-whatsapp" type="submit"><span class="material-symbols-outlined">upload</span>Send Payment Confirmation</button>
+          </form>
         </div>
       </section>
     </main>

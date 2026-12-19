@@ -4,7 +4,7 @@ Handcrafted **Money Bouquets** (PKR 50, 100, 500, 1,000 & 5,000 notes), **Chocol
 
 ## Highlights
 
-- **Brand System**: Deep Forest Emerald (`#0F3D2E`), Antique Gold (`#B88A44`), Blush Rose (`#C96A7B`), Warm Cream (`#FAF7F2`), and Charcoal (`#1B2420`) with `Playfair Display` editorial headings, `Plus Jakarta Sans` / `Roboto` UI typography, and `tabular-nums` for PKR currency.
+- **Brand System**: Deep Forest Emerald (`#0F3D2E`), Antique Gold (`#B88A44`), Blush Rose (`#C96A7B`), Warm Cream (`#FAF7F2`), and Charcoal (`#1B2420`) with unified `Roboto` typography (`clamp()` responsive headings) and `tabular-nums` for PKR currency.
 - **Multi-Page Architecture (Vite MPA + Vercel Clean URLs)**:
   - `/` (`index.html`) — Hero, Featured Categories, Best-Selling Bouquets, Lookbook Gallery, Karachi Trust Badges, WhatsApp Order Preview, FAQs.
   - `/categories` (`categories.html`) — Full Categories Directory (Money Bouquets, Chocolate Bouquets, Snack Bouquets, Custom & Occasion Gifts).
