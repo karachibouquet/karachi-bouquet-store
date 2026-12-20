@@ -392,7 +392,7 @@ onReady(() => {
         : product.category;
 
     return `<article class="product-card${marquee ? " marquee-product-card" : ""}" data-product-card data-category="all ${contentEscape(catSlug)}${product.featured ? " best" : ""}" data-price="${Number(product.price || 0)}" data-denominations="${(product.denominations || []).join(",")}">
-      <a class="image-link" href="${href}"${tabAttr}><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" width="640" height="480" loading="lazy" decoding="async"></a>
+      <a class="image-link" href="${href}"${tabAttr}><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" width="1080" height="1080" loading="lazy" decoding="async"></a>
       <span class="badge-light product-badge">${contentEscape(badgeText)}</span>
       <div class="product-body">
         <small style="color:var(--secondary);font-weight:700;font-size:12px;">${contentEscape(denomHint)}</small>
@@ -978,8 +978,50 @@ onReady(() => {
           })),
       ].filter(Boolean);
 
+      const galleryStage = document.querySelector("[data-gallery-stage]");
+      const galleryControls = document.querySelector("[data-gallery-controls]");
       const mainImage = document.querySelector("[data-gallery-main]");
       const thumbs = document.querySelector(".thumb-row");
+      const applyGalleryMode = ({ ratio, fit }) => {
+        if (!galleryStage) return;
+        if (ratio) {
+          galleryStage.dataset.galleryRatio = ratio;
+          galleryControls?.querySelectorAll("[data-set-ratio]").forEach((btn) => {
+            const active = btn.dataset.setRatio === ratio;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", String(active));
+          });
+        }
+        if (fit) {
+          galleryStage.dataset.galleryFit = fit;
+          galleryControls?.querySelectorAll("[data-set-fit]").forEach((btn) => {
+            const active = btn.dataset.setFit === fit;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", String(active));
+          });
+        }
+      };
+
+      const savedPrimaryMeta = Array.isArray(product.galleryMeta)
+        ? product.galleryMeta.find((m) => m?.primary) || product.galleryMeta[0]
+        : null;
+      applyGalleryMode({
+        ratio: savedPrimaryMeta?.ratio || "auto",
+        fit: savedPrimaryMeta?.fit || "contain",
+      });
+
+      galleryControls?.addEventListener("click", (event) => {
+        const ratioBtn = event.target.closest("[data-set-ratio]");
+        if (ratioBtn) {
+          applyGalleryMode({ ratio: ratioBtn.dataset.setRatio });
+          return;
+        }
+        const fitBtn = event.target.closest("[data-set-fit]");
+        if (fitBtn) {
+          applyGalleryMode({ fit: fitBtn.dataset.setFit });
+        }
+      });
+
       if (mainImage && galleryList[0]) {
         mainImage.src = galleryList[0].url;
         mainImage.alt = galleryList[0].alt;
@@ -1027,7 +1069,7 @@ onReady(() => {
         recommendRow.innerHTML = related
           .map(
             (item) =>
-              `<a class="mini-product" href="${productHref(item)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" width="480" height="360" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
+              `<a class="mini-product" href="${productHref(item)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" width="1080" height="1080" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
           )
           .join("");
         const recommendationCopy = recommendRow

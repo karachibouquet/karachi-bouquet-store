@@ -59,8 +59,22 @@
 
       <section class="product-detail">
         <div class="product-media">
-          <div class="gallery-main">
+          <div class="gallery-main" data-gallery-stage data-gallery-ratio="auto" data-gallery-fit="contain">
             <img data-gallery-main src="/images/money-bouquet-royal.jpg" alt="Royal Emerald Money and Red Rose Bouquet" width="1080" height="1080" fetchpriority="high" decoding="async">
+          </div>
+          <div class="gallery-view-controls" data-gallery-controls aria-label="Gallery image sizing controls">
+            <div class="gallery-control-group" role="group" aria-label="Aspect ratio">
+              <span class="gallery-control-label">Ratio:</span>
+              <button type="button" class="gallery-ctrl-btn active" data-set-ratio="auto" aria-pressed="true">Auto</button>
+              <button type="button" class="gallery-ctrl-btn" data-set-ratio="1-1" aria-pressed="false">1:1</button>
+              <button type="button" class="gallery-ctrl-btn" data-set-ratio="4-5" aria-pressed="false">4:5</button>
+              <button type="button" class="gallery-ctrl-btn" data-set-ratio="4-3" aria-pressed="false">4:3</button>
+            </div>
+            <div class="gallery-control-group" role="group" aria-label="Image fit">
+              <span class="gallery-control-label">Fit:</span>
+              <button type="button" class="gallery-ctrl-btn active" data-set-fit="contain" aria-pressed="true">Contain</button>
+              <button type="button" class="gallery-ctrl-btn" data-set-fit="cover" aria-pressed="false">Cover</button>
+            </div>
           </div>
           <div class="thumb-row">
             <button class="thumb active" type="button" data-gallery-thumb><img src="/images/money-bouquet-royal.jpg" alt="Royal Emerald Money Bouquet front view" width="240" height="240" loading="lazy" decoding="async"></button>

@@ -674,12 +674,20 @@ button {
 
 .product-card a.image-link {
   display: block;
-}
-
-.product-card img {
   width: 100%;
   aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.product-card a.image-link img,
+.product-card img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
 .product-card .product-badge {
@@ -1151,28 +1159,113 @@ button {
 
 .gallery-main {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--surface-soft);
+  border: 1px solid rgba(214, 206, 191, 0.7);
   box-shadow: var(--shadow);
 }
 
 .gallery-main img {
   width: 100%;
+  height: auto;
+  max-height: 620px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.gallery-main[data-gallery-ratio="auto"] {
+  aspect-ratio: auto;
+}
+
+.gallery-main[data-gallery-ratio="auto"] img {
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+}
+
+.gallery-main[data-gallery-ratio="1-1"] {
   aspect-ratio: 1 / 1;
+}
+
+.gallery-main[data-gallery-ratio="4-5"] {
+  aspect-ratio: 4 / 5;
+}
+
+.gallery-main[data-gallery-ratio="4-3"] {
+  aspect-ratio: 4 / 3;
+}
+
+.gallery-main[data-gallery-ratio="1-1"] img,
+.gallery-main[data-gallery-ratio="4-5"] img,
+.gallery-main[data-gallery-ratio="4-3"] img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+
+.gallery-main[data-gallery-fit="cover"] img {
   object-fit: cover;
 }
 
-@media (min-width: 1021px) {
-  .gallery-main {
-    height: clamp(460px, 42vw, 560px);
-  }
+.gallery-main[data-gallery-fit="contain"] img {
+  object-fit: contain;
+}
 
-  .gallery-main img {
-    height: 100%;
-    aspect-ratio: auto;
-    object-fit: contain;
-  }
+.gallery-view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--outline);
+}
+
+.gallery-control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gallery-control-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.gallery-ctrl-btn {
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.gallery-ctrl-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.gallery-ctrl-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FAF7F2;
 }
 
 .gallery-badge {
@@ -2115,15 +2208,12 @@ button {
   }
 
   .gallery-main {
-    margin-inline: -14px;
-    border-radius: 0;
+    margin-inline: 0;
+    border-radius: var(--radius-sm);
   }
 
-  .gallery-main img {
-    height: min(100vw, 520px);
-    aspect-ratio: auto;
-    object-fit: cover;
-    background: var(--card);
+  .gallery-main[data-gallery-ratio="auto"] img {
+    max-height: 460px;
   }
 
   .thumb-row {
