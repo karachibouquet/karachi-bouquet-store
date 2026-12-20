@@ -2426,9 +2426,235 @@ button {
   }
 }
 
-.conversion-preview-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.8fr);align-items:center;gap:48px}.conversion-preview-grid h2{margin:10px 0 12px}.conversion-preview-grid p{color:var(--muted);line-height:1.7}.message-preview{display:grid;gap:9px;border:1px solid rgba(184,138,68,.35);border-radius:22px;background:#F3EDE2;padding:26px;box-shadow:var(--shadow)}.message-preview strong{color:var(--primary);font-size:18px}.message-preview span{color:#2E433B}.message-preview b{border-top:1px solid rgba(15,61,46,.16);padding-top:11px;color:var(--text);font-variant-numeric:tabular-nums}.product-gallery-section#product-gallery{border-top:1px solid rgba(184,138,68,.24)}
-@media(max-width:900px){.conversion-preview-grid{grid-template-columns:1fr;gap:26px}}
-@media(max-width:680px){.message-preview{padding:20px;font-size:14px}}
+.order-preview-section {
+  padding-block: clamp(40px, 5vw, 60px);
+}
+
+.conversion-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 32px;
+}
+
+.conversion-copy {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.conversion-preview-grid h2 {
+  margin: 12px 0 12px;
+}
+
+.conversion-preview-grid p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.payment-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.payment-pills-grid .payment-chip {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--outline);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(15, 61, 46, 0.04);
+}
+
+.payment-pills-grid .payment-chip .material-symbols-outlined {
+  color: var(--primary);
+  font-size: 19px;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.conversion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 24px;
+}
+
+.message-preview {
+  grid-column: span 5;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid rgba(184, 138, 68, 0.42);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #F6F0E5 0%, #EFE6D6 100%);
+  padding: 26px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.message-preview-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(15, 61, 46, 0.14);
+}
+
+.message-preview strong {
+  color: var(--primary);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.message-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 61, 46, 0.1);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.message-preview-list {
+  display: grid;
+  gap: 9px;
+}
+
+.message-preview-list span {
+  color: #263A32;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.message-preview-list em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.message-preview-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 61, 46, 0.18);
+}
+
+.message-preview-footer b {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.message-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.message-preview-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.message-preview-meta .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--secondary);
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.message-preview-meta a {
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.message-preview-meta a:hover {
+  text-decoration: underline;
+}
+
+.product-gallery-section#product-gallery {
+  border-top: 1px solid rgba(184, 138, 68, 0.24);
+}
+
+@media (max-width: 1020px) {
+  .conversion-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .conversion-copy,
+  .message-preview {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 1340px) and (min-width: 761px) {
+  .order-preview-section .container {
+    padding-right: 54px;
+  }
+}
+
+@media (max-width: 540px) {
+  .payment-pills-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .conversion-actions .btn {
+    width: 100%;
+  }
+  .message-preview {
+    padding: 20px;
+  }
+  .floating-actions {
+    right: 12px;
+    width: 46px;
+  }
+  .floating-action {
+    width: 46px;
+    height: 46px;
+  }
+}
 .wishlist-button{min-width:92px;border:1px solid var(--outline);background:white;color:var(--primary)}.wishlist-button .material-symbols-outlined{font-size:18px}.policy-content{max-width:860px}.policy-content h2{margin:32px 0 8px;font-size:24px}.policy-content p{color:var(--muted);line-height:1.75}
 .product-reviews{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.7fr);gap:28px}.product-reviews>[data-review-list]{grid-column:1}.product-reviews form{grid-column:2;grid-row:1/3;display:grid;gap:12px;border:1px solid var(--outline);border-radius:var(--radius-sm);background:white;padding:20px}.review-item{border-bottom:1px solid var(--outline);padding:14px 0}.review-item strong{color:var(--secondary)}.review-item p{margin:6px 0;color:var(--muted)}@media(max-width:760px){.product-reviews{grid-template-columns:1fr}.product-reviews form,.product-reviews>[data-review-list]{grid-column:auto;grid-row:auto}}
 
