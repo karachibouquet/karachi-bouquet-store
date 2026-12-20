@@ -375,6 +375,9 @@ onReady(() => {
     };
   };
 
+  const WHATSAPP_BTN_SVG =
+    '<svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.79 14.01c-.24.68-1.42 1.3-1.97 1.38-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4Z"/></svg>';
+
   const renderProductCardHtml = (product, options = {}) => {
     const { marquee = false, clone = false } = options;
     const out = Number(product.stock) <= 0;
@@ -401,7 +404,7 @@ onReady(() => {
           <span class="price">${formatBouquetPrice(product.price)}</span>
           ${hasCompare ? `<span class="old-price">${formatPKR(product.comparePrice)}</span>` : ""}
         </div>
-        <a class="btn btn-whatsapp card-button" href="${href}"${tabAttr}><span class="material-symbols-outlined">shopping_bag</span>Customize &amp; Order</a>
+        <a class="btn btn-whatsapp card-button" href="${href}"${tabAttr}>${WHATSAPP_BTN_SVG}WhatsApp Order</a>
       </div>
     </article>`;
   };
@@ -565,6 +568,8 @@ onReady(() => {
       }
     };
 
+    const controlsBarEl = document.querySelector("[data-catalog-controls-bar]");
+
     const renderCatalogProducts = () => {
       const categoryScoped =
         activeCatSlug === "all"
@@ -575,11 +580,10 @@ onReady(() => {
                 activeCatSlug,
             );
 
-      const supportsDenoms = categoryScoped.some(
-        (item) => Array.isArray(item.denominations) && item.denominations.length > 0,
-      );
-      if (denomWrap) denomWrap.hidden = !supportsDenoms;
-      if (!supportsDenoms && activeDenom !== "all") {
+      const showDenoms = activeCatSlug === "money-bouquets";
+      if (denomWrap) denomWrap.hidden = !showDenoms;
+      if (controlsBarEl) controlsBarEl.classList.toggle("has-denoms", showDenoms);
+      if (!showDenoms && activeDenom !== "all") {
         activeDenom = "all";
         denomButtons.forEach((b) =>
           b.classList.toggle("active", b.dataset.denomFilter === "all"),
@@ -588,7 +592,7 @@ onReady(() => {
 
       let filtered = [...categoryScoped];
 
-      if (activeDenom !== "all") {
+      if (showDenoms && activeDenom !== "all") {
         const denomNum = Number(activeDenom);
         filtered = filtered.filter(
           (item) =>
@@ -633,13 +637,66 @@ onReady(() => {
         );
       }
 
-      storefrontGrid.innerHTML = filtered
-        .map((item) => renderProductCardHtml(item))
-        .join("");
+      if (activeCatSlug === "all") {
+        storefrontGrid.classList.add("catalog-grouped");
+        const orderedCategories = DEFAULT_CATEGORIES.filter((c) => c.enabled).sort(
+          (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0),
+        );
+        const sectionsHtml = orderedCategories
+          .map((cat) => {
+            const catItems = filtered.filter(
+              (item) =>
+                (item.categorySlug || categorySlugFromName(item.category)) ===
+                cat.slug,
+            );
+            if (!catItems.length) return "";
+            const previewItems = catItems.slice(0, 4);
+            return `<section class="catalog-category-section" aria-labelledby="cat-sec-${contentEscape(cat.slug)}">
+              <div class="catalog-section-head">
+                <div>
+                  <h2 id="cat-sec-${contentEscape(cat.slug)}">${contentEscape(cat.name)}</h2>
+                  <p>${contentEscape(cat.tagline || cat.description)}</p>
+                </div>
+                <a class="inline-link catalog-view-all" href="${categoryProductHref(cat.slug)}" data-category-view-all="${contentEscape(cat.slug)}">View All<span class="material-symbols-outlined">arrow_forward</span></a>
+              </div>
+              <div class="catalog-section-grid">
+                ${previewItems.map((item) => renderProductCardHtml(item)).join("")}
+              </div>
+            </section>`;
+          })
+          .filter(Boolean)
+          .join("");
+        storefrontGrid.innerHTML = sectionsHtml;
+      } else {
+        storefrontGrid.classList.remove("catalog-grouped");
+        storefrontGrid.innerHTML = filtered
+          .map((item) => renderProductCardHtml(item))
+          .join("");
+      }
+
       if (countEl) {
         countEl.textContent = `${filtered.length} product${filtered.length === 1 ? "" : "s"} found`;
       }
       if (emptyEl) emptyEl.hidden = filtered.length > 0;
+    };
+
+    const navigateToCategory = (slug, scrollTop = false) => {
+      activeCatSlug = slug || "all";
+      const nextUrl =
+        activeCatSlug === "all" ? "/product" : categoryProductHref(activeCatSlug);
+      if (window.location.pathname !== nextUrl) {
+        window.history.pushState({ category: activeCatSlug }, "", nextUrl);
+      }
+      renderCatalogHeader();
+      renderCatalogProducts();
+      if (scrollTop) {
+        const heroTop = document.querySelector(".page-hero");
+        if (heroTop) {
+          heroTop.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
     };
 
     switcherEl?.addEventListener("click", (event) => {
@@ -648,14 +705,22 @@ onReady(() => {
         return;
       }
       event.preventDefault();
-      activeCatSlug = link.dataset.filter || "all";
-      const nextUrl =
-        activeCatSlug === "all" ? "/product" : categoryProductHref(activeCatSlug);
-      if (window.location.pathname !== nextUrl) {
-        window.history.pushState({ category: activeCatSlug }, "", nextUrl);
+      navigateToCategory(link.dataset.filter || "all", false);
+    });
+
+    storefrontGrid.addEventListener("click", (event) => {
+      const viewAllLink = event.target.closest("[data-category-view-all]");
+      if (
+        !viewAllLink ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
       }
-      renderCatalogHeader();
-      renderCatalogProducts();
+      event.preventDefault();
+      navigateToCategory(viewAllLink.dataset.categoryViewAll || "all", true);
     });
 
     window.addEventListener("popstate", () => {
