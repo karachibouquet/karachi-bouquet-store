@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import {
@@ -28,16 +28,61 @@ const pages = [
 ];
 
 const cleanPageSet = new Set(pages);
+const validCategorySlugs = new Set([
+  "money-bouquets",
+  "chocolate-bouquets",
+  "snack-bouquets",
+  "custom-gifts",
+]);
 
 const pageKeyFromPath = (path = "") => {
   const filename = path.split("/").filter(Boolean).at(-1) || "index.html";
   return filename.replace(/\.html$/i, "") || "index";
 };
 
-function rewriteDevRoute(req, _res, next) {
+function handleLegacyRedirects(pathname, res) {
+  const lower = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  const directRedirects = {
+    "/categories": "/product",
+    "/categories.html": "/product",
+    "/category": "/product",
+    "/category.html": "/product",
+    "/all-bouquets": "/product",
+    "/all-bouquets.html": "/product",
+    "/products": "/product",
+    "/products.html": "/product",
+    "/journal": "/blog",
+    "/journal.html": "/blog",
+    "/product/currency-bouquet/50-rupees-bouquet":
+      "/product/money-bouquets/classic-eidi-graduation-money-bouquet",
+  };
+  if (directRedirects[lower]) {
+    res.statusCode = 301;
+    res.setHeader("Location", directRedirects[lower]);
+    res.end();
+    return true;
+  }
+  if (lower.startsWith("/category/")) {
+    res.statusCode = 301;
+    res.setHeader("Location", `/product/${pathname.slice("/category/".length)}`);
+    res.end();
+    return true;
+  }
+  if (lower.startsWith("/journal/")) {
+    res.statusCode = 301;
+    res.setHeader("Location", `/blog/${pathname.slice("/journal/".length)}`);
+    res.end();
+    return true;
+  }
+  return false;
+}
+
+function rewriteDevRoute(req, res, next) {
   const rawUrl = req.url || "/";
   const [pathname, query = ""] = rawUrl.split("?");
+  if (handleLegacyRedirects(pathname, res)) return;
   if (
+    pathname === "/" ||
     pathname.startsWith("/@") ||
     pathname.startsWith("/node_modules/") ||
     pathname.startsWith("/assets/") ||
@@ -50,10 +95,23 @@ function rewriteDevRoute(req, _res, next) {
   const suffix = query ? `?${query}` : "";
 
   if (parts[0] === "product") {
-    req.url = parts.length >= 3 ? `/product-detail.html${suffix}` : `/product.html${suffix}`;
+    if (parts.length === 1) {
+      req.url = `/product.html${suffix}`;
+      return next();
+    }
+    if (parts.length === 2 && validCategorySlugs.has(parts[1].toLowerCase())) {
+      req.url = `/product.html${suffix}`;
+      return next();
+    }
+    if (parts.length === 3 && validCategorySlugs.has(parts[1].toLowerCase())) {
+      req.url = `/product-detail.html${suffix}`;
+      return next();
+    }
+    res.statusCode = 404;
+    req.url = "/404.html";
     return next();
   }
-  if (parts[0] === "blog" && parts.length >= 2) {
+  if (parts[0] === "blog" && parts.length === 2) {
     req.url = `/blog-detail.html${suffix}`;
     return next();
   }
@@ -61,13 +119,17 @@ function rewriteDevRoute(req, _res, next) {
     req.url = `/${parts[0]}.html${suffix}`;
     return next();
   }
-  next();
+  res.statusCode = 404;
+  req.url = "/404.html";
+  return next();
 }
 
-function rewritePreviewRoute(req, _res, next) {
+function rewritePreviewRoute(req, res, next) {
   const rawUrl = req.url || "/";
   const [pathname, query = ""] = rawUrl.split("?");
+  if (handleLegacyRedirects(pathname, res)) return;
   if (
+    pathname === "/" ||
     pathname.startsWith("/assets/") ||
     pathname.startsWith("/images/") ||
     /\.[a-z0-9]+$/i.test(pathname)
@@ -83,13 +145,24 @@ function rewritePreviewRoute(req, _res, next) {
     req.url = `/${parts.join("/")}.html${suffix}`;
     return next();
   }
-  if (parts[0] === "product") {
-    req.url = parts.length >= 3 ? `/product-detail.html${suffix}` : `/product.html${suffix}`;
+  if (parts[0] === "product" && parts.length === 3 && validCategorySlugs.has(parts[1].toLowerCase())) {
+    req.url = `/product-detail.html${suffix}`;
     return next();
   }
-  if (parts[0] === "blog" && parts.length >= 2) {
+  if (parts[0] === "product" && parts.length === 2 && validCategorySlugs.has(parts[1].toLowerCase())) {
+    req.url = `/product.html${suffix}`;
+    return next();
+  }
+  if (parts[0] === "blog" && parts.length === 2) {
     req.url = `/blog-detail.html${suffix}`;
     return next();
+  }
+  const notFoundPath = resolve(import.meta.dirname, "dist", "404.html");
+  if (existsSync(notFoundPath)) {
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.end(readFileSync(notFoundPath, "utf8"));
+    return;
   }
   next();
 }
@@ -99,7 +172,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(
     env.VITE_SITE_URL ||
       process.env.VITE_SITE_URL ||
-      "https://karachi-bouquet-store.vercel.app",
+      "https://karachibouquet.com",
   );
 
   return {

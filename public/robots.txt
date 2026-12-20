@@ -1,5 +1,27 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /profile
 
-# Replaced during `npm run build` using VITE_SITE_URL.
-Sitemap: https://karachi-bouquet-store.vercel.app/sitemap.xml
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /profile
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /profile
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /profile
+
+Sitemap: https://karachibouquet.com/sitemap.xml
+Sitemap: https://karachibouquet.com/sitemap-products.xml
+Sitemap: https://karachibouquet.com/sitemap-blog.xml

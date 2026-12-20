@@ -392,7 +392,7 @@ onReady(() => {
         : product.category;
 
     return `<article class="product-card${marquee ? " marquee-product-card" : ""}" data-product-card data-category="all ${contentEscape(catSlug)}${product.featured ? " best" : ""}" data-price="${Number(product.price || 0)}" data-denominations="${(product.denominations || []).join(",")}">
-      <a class="image-link" href="${href}"${tabAttr}><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" loading="lazy" decoding="async"></a>
+      <a class="image-link" href="${href}"${tabAttr}><img src="${contentEscape(product.image)}" alt="${contentEscape(product.imageAlt || product.name)}" width="640" height="480" loading="lazy" decoding="async"></a>
       <span class="badge-light product-badge">${contentEscape(badgeText)}</span>
       <div class="product-body">
         <small style="color:var(--secondary);font-weight:700;font-size:12px;">${contentEscape(denomHint)}</small>
@@ -692,14 +692,14 @@ onReady(() => {
           const grid = document.querySelector(".editorial-grid");
           if (lead) {
             lead.href = blogHref(featured.slug);
-            lead.innerHTML = `<div class="blog-lead-image"><img src="${contentEscape(featured.image)}" alt="${contentEscape(featured.coverAlt || featured.title)}" fetchpriority="high" decoding="async"></div><div class="blog-lead-copy"><span>Featured guide</span><h2>${contentEscape(featured.title)}</h2><p>${contentEscape(featured.excerpt)}</p><small>By ${contentEscape(featured.author)} · ${Number(featured.readTime) || 4} min read</small></div>`;
+            lead.innerHTML = `<div class="blog-lead-image"><img src="${contentEscape(featured.image)}" alt="${contentEscape(featured.coverAlt || featured.title)}" width="1200" height="630" fetchpriority="high" decoding="async"></div><div class="blog-lead-copy"><span>Featured guide</span><h2>${contentEscape(featured.title)}</h2><p>${contentEscape(featured.excerpt)}</p><small>By ${contentEscape(featured.author)} · ${Number(featured.readTime) || 4} min read</small></div>`;
           }
           if (top) {
             top.innerHTML = others
               .slice(0, 3)
               .map(
                 (item) =>
-                  `<a href="${blogHref(item.slug)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.coverAlt || item.title)}" loading="lazy" decoding="async"><h3>${contentEscape(item.title)}</h3><small>${contentEscape(item.category)} · ${Number(item.readTime) || 4} min read</small></a>`,
+                  `<a href="${blogHref(item.slug)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.coverAlt || item.title)}" width="640" height="400" loading="lazy" decoding="async"><h3>${contentEscape(item.title)}</h3><small>${contentEscape(item.category)} · ${Number(item.readTime) || 4} min read</small></a>`,
               )
               .join("");
           }
@@ -707,7 +707,7 @@ onReady(() => {
             grid.innerHTML = published
               .map(
                 (item) =>
-                  `<article class="blog-card"><a href="${blogHref(item.slug)}"><div class="blog-media"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.coverAlt || item.title)}" loading="lazy" decoding="async"><span class="badge-light">${contentEscape(item.category)}</span></div><div class="blog-body"><h3>${contentEscape(item.title)}</h3><p>${contentEscape(item.excerpt)}</p><span class="blog-meta">${Number(item.readTime) || 4} min read</span><span class="inline-link">Read Guide <span class="material-symbols-outlined">arrow_forward</span></span></div></a></article>`,
+                  `<article class="blog-card"><a href="${blogHref(item.slug)}"><div class="blog-media"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.coverAlt || item.title)}" width="640" height="400" loading="lazy" decoding="async"><span class="badge-light">${contentEscape(item.category)}</span></div><div class="blog-body"><h3>${contentEscape(item.title)}</h3><p>${contentEscape(item.excerpt)}</p><span class="blog-meta">${Number(item.readTime) || 4} min read</span><span class="inline-link">Read Guide <span class="material-symbols-outlined">arrow_forward</span></span></div></a></article>`,
               )
               .join("");
           }
@@ -949,7 +949,7 @@ onReady(() => {
         thumbs.innerHTML = galleryList
           .map(
             (img, idx) =>
-              `<button class="thumb ${idx ? "" : "active"}" type="button" data-gallery-thumb data-gallery-src="${contentEscape(img.url)}" data-gallery-alt="${contentEscape(img.alt)}" aria-pressed="${idx === 0 ? "true" : "false"}"><img src="${contentEscape(img.url)}" alt="${contentEscape(img.alt)}"></button>`,
+              `<button class="thumb ${idx ? "" : "active"}" type="button" data-gallery-thumb data-gallery-src="${contentEscape(img.url)}" data-gallery-alt="${contentEscape(img.alt)}" aria-pressed="${idx === 0 ? "true" : "false"}"><img src="${contentEscape(img.url)}" alt="${contentEscape(img.alt)}" width="240" height="240" loading="lazy" decoding="async"></button>`,
           )
           .join("");
         thumbs.hidden = galleryList.length < 2;
@@ -988,7 +988,7 @@ onReady(() => {
         recommendRow.innerHTML = related
           .map(
             (item) =>
-              `<a class="mini-product" href="${productHref(item)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
+              `<a class="mini-product" href="${productHref(item)}"><img src="${contentEscape(item.image)}" alt="${contentEscape(item.imageAlt || item.name)}" width="480" height="360" loading="lazy" decoding="async"><h3>${contentEscape(item.name)}</h3><span class="price">${formatBouquetPrice(item.price)}</span></a>`,
           )
           .join("");
         const recommendationCopy = recommendRow
@@ -1330,6 +1330,10 @@ onReady(() => {
               description: richTextToPlain(product.description),
               sku: product.sku,
               category: product.category,
+              brand: {
+                "@type": "Brand",
+                name: SITE_CONFIG.name,
+              },
               offers: {
                 "@type": "Offer",
                 priceCurrency: SITE_CONFIG.currency,
@@ -1341,7 +1345,8 @@ onReady(() => {
                 itemCondition: "https://schema.org/NewCondition",
                 url: canonicalUrl,
                 seller: {
-                  "@type": "Organization",
+                  "@type": "LocalBusiness",
+                  "@id": `${SITE_CONFIG.url}/#localbusiness`,
                   name: SITE_CONFIG.name,
                   url: SITE_CONFIG.url,
                 },

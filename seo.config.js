@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://karachi-bouquet-store.vercel.app";
+const DEFAULT_SITE_URL = "https://karachibouquet.com";
 const DEFAULT_WHATSAPP = "923161013991";
 
 const envSiteUrl =
@@ -34,22 +34,25 @@ export const SITE_CONFIG = Object.freeze({
 export const PAGE_SEO = Object.freeze({
   index: {
     path: "/",
+    crumb: "Home",
     title: "Karachi Bouquet | Money, Chocolate & Snack Bouquets in Karachi",
     description:
-      "Luxury handcrafted PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Snack Bouquets, and custom occasion gifts with same-day delivery across Karachi.",
+      "Handcrafted PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Snack Bouquets, and custom occasion gifts with same-day delivery across Karachi.",
     type: "website",
     schemaType: "WebSite",
   },
   product: {
     path: "/product",
+    crumb: "Product",
     title: "Product | Money, Chocolate & Snack Bouquets | Karachi Bouquet",
     description:
-      "Explore our complete catalog of PKR money bouquets, Ferrero Rocher chocolate bouquets, gourmet snack bouquets, and luxury gift boxes in Karachi.",
+      "Explore our complete catalog of crisp PKR money bouquets (50–5,000 notes), Ferrero Rocher chocolate bouquets, gourmet snack bouquets, and luxury gift hampers in Karachi.",
     type: "website",
     schemaType: "CollectionPage",
   },
   "product-detail": {
     path: "/product-detail",
+    crumb: "Bouquet",
     title: "Custom Bouquet Order | Karachi Bouquet",
     description:
       "Customize your PKR note denomination, chocolate count, gift card message, and Karachi delivery area, then order directly on WhatsApp.",
@@ -59,6 +62,7 @@ export const PAGE_SEO = Object.freeze({
   },
   blog: {
     path: "/blog",
+    crumb: "Blog",
     title: "Gifting Blog & Guides | Karachi Bouquet",
     description:
       "Ideas and guides for PKR money bouquets, chocolate arrangements, Eid hampers, and luxury gifting in Karachi.",
@@ -67,6 +71,7 @@ export const PAGE_SEO = Object.freeze({
   },
   "blog-detail": {
     path: "/blog-detail",
+    crumb: "Blog Article",
     title: "Blog Article | Karachi Bouquet",
     description: "Read gifting guides and celebration tips from Karachi Bouquet.",
     robots: "noindex, follow",
@@ -75,6 +80,7 @@ export const PAGE_SEO = Object.freeze({
   },
   about: {
     path: "/about",
+    crumb: "About",
     title: "About Karachi Bouquet | Handcrafted Gifting Studio in Karachi",
     description:
       "Meet Karachi Bouquet—Karachi's premier gifting atelier specializing in crisp PKR money bouquets, luxury chocolate bouquets, snack bouquets, and custom hampers.",
@@ -83,6 +89,7 @@ export const PAGE_SEO = Object.freeze({
   },
   contact: {
     path: "/contact",
+    crumb: "Contact",
     title: "Contact & Custom Orders | Karachi Bouquet",
     description:
       "Contact Karachi Bouquet on WhatsApp for same-day Karachi delivery, corporate gifting, custom PKR denominations, and wedding bulk orders.",
@@ -91,22 +98,25 @@ export const PAGE_SEO = Object.freeze({
   },
   payment: {
     path: "/payment",
+    crumb: "Payment Methods",
     title: "Payment Methods (PKR) | Karachi Bouquet",
     description:
-      "View Karachi Bouquet payment options including Cash on Delivery in Karachi, Meezan/HBL Bank Transfer (IBFT), JazzCash, EasyPaisa, and SadaPay.",
+      "View Karachi Bouquet payment options including Cash on Delivery (COD) in Karachi, Meezan/HBL Bank Transfer (IBFT), JazzCash, EasyPaisa, and SadaPay.",
     type: "website",
     schemaType: "WebPage",
   },
   "return-policy": {
     path: "/return-policy",
+    crumb: "Replacement Policy",
     title: "Order & Replacement Policy | Karachi Bouquet",
     description:
-      "Read Karachi Bouquet's freshness guarantee, money bouquet handling policy, cancellation window, and replacement terms.",
+      "Read Karachi Bouquet's freshness guarantee, zero-glue money bouquet handling policy, cancellation window, and replacement terms.",
     type: "website",
     schemaType: "WebPage",
   },
   "privacy-policy": {
     path: "/privacy-policy",
+    crumb: "Privacy Policy",
     title: "Privacy Policy | Karachi Bouquet",
     description:
       "Learn how Karachi Bouquet protects customer and recipient information shared through our website and WhatsApp orders.",
@@ -115,6 +125,7 @@ export const PAGE_SEO = Object.freeze({
   },
   terms: {
     path: "/terms",
+    crumb: "Terms & Conditions",
     title: "Terms & Conditions | Karachi Bouquet",
     description:
       "Read the terms governing Karachi Bouquet orders, PKR currency bouquet sourcing, Karachi delivery slots, and payments.",
@@ -123,6 +134,7 @@ export const PAGE_SEO = Object.freeze({
   },
   "shipping-policy": {
     path: "/shipping-policy",
+    crumb: "Karachi Delivery",
     title: "Karachi Delivery Policy | Karachi Bouquet",
     description:
       "Review Karachi Bouquet same-day delivery zones, express charges, and scheduled delivery windows across Karachi.",
@@ -131,6 +143,7 @@ export const PAGE_SEO = Object.freeze({
   },
   auth: {
     path: "/auth",
+    crumb: "Sign In",
     title: "Sign In or Create Account | Karachi Bouquet",
     description: "Access your Karachi Bouquet customer or admin account.",
     robots: "noindex, nofollow",
@@ -139,6 +152,7 @@ export const PAGE_SEO = Object.freeze({
   },
   profile: {
     path: "/profile",
+    crumb: "My Account",
     title: "My Account | Karachi Bouquet",
     description: "Manage your Karachi Bouquet profile, saved bouquets, and order history.",
     robots: "noindex, nofollow",
@@ -147,6 +161,7 @@ export const PAGE_SEO = Object.freeze({
   },
   admin: {
     path: "/admin",
+    crumb: "Admin",
     title: "Karachi Bouquet Admin",
     description: "Karachi Bouquet store administration portal.",
     robots: "noindex, nofollow, noarchive",
@@ -155,6 +170,7 @@ export const PAGE_SEO = Object.freeze({
   },
   "404": {
     path: "/404",
+    crumb: "Not Found",
     title: "Page Not Found | Karachi Bouquet",
     description: "The requested Karachi Bouquet page could not be found.",
     robots: "noindex, follow",
@@ -173,27 +189,56 @@ const escapeAttribute = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 
+function defaultPageSchema(page, canonical, normalizedSite) {
+  const webPageNode = {
+    "@type": page.schemaType || "WebPage",
+    "@id": `${canonical}#webpage`,
+    name: page.title,
+    description: page.description,
+    url: canonical,
+    inLanguage: SITE_CONFIG.language,
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": `${normalizedSite}/#website`,
+      name: SITE_CONFIG.name,
+      url: normalizedSite,
+    },
+    about: {
+      "@id": `${normalizedSite}/#localbusiness`,
+    },
+  };
+
+  if (!page.path || page.path === "/" || page.robots?.includes("noindex")) {
+    return {
+      "@context": "https://schema.org",
+      ...webPageNode,
+    };
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      webPageNode,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${normalizedSite}/` },
+          { "@type": "ListItem", position: 2, name: page.crumb || page.title },
+        ],
+      },
+    ],
+  };
+}
+
 export function seoHeadMarkup(page, siteUrl = SITE_CONFIG.url) {
-  const canonical = absoluteUrl(page.path, siteUrl);
+  const normalizedSite = normalizeSiteUrl(siteUrl);
+  const canonical = absoluteUrl(page.path, normalizedSite);
   const rawImage = page.image || SITE_CONFIG.defaultImage;
   const image = /^https?:\/\//i.test(rawImage)
     ? rawImage
-    : absoluteUrl(rawImage, siteUrl);
+    : absoluteUrl(rawImage, normalizedSite);
   const robots = page.robots || "index, follow, max-image-preview:large";
-  const schema =
-    page.schema ||
-    {
-      "@context": "https://schema.org",
-      "@type": page.schemaType || "WebPage",
-      name: page.title,
-      description: page.description,
-      url: canonical,
-      isPartOf: {
-        "@type": "WebSite",
-        name: SITE_CONFIG.name,
-        url: normalizeSiteUrl(siteUrl),
-      },
-    };
+  const schema = page.schema || defaultPageSchema(page, canonical, normalizedSite);
 
   return [
     `<title>${escapeAttribute(page.title)}</title>`,

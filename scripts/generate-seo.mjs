@@ -15,6 +15,7 @@ const outputDirectory = join(import.meta.dirname, "..", "dist");
 const siteUrl = normalizeSiteUrl(
   process.env.VITE_SITE_URL || SITE_CONFIG.url,
 );
+const buildDate = new Date().toISOString().slice(0, 10);
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -39,15 +40,39 @@ const merchantReturnPolicy = {
   merchantReturnLink: absoluteUrl("/return-policy", siteUrl),
 };
 
-const organizationSchema = {
+const HOME_FAQS = [
+  {
+    question: "Are the currency notes inside Money Bouquets damaged or glued?",
+    answer:
+      "Never. We fold crisp Pakistani Rupee notes carefully inside clear protective floral sleeves without applying tape or glue directly to the banknotes, so 100% of the currency remains clean and spendable.",
+  },
+  {
+    question: "Do you offer same-day delivery across Karachi?",
+    answer:
+      "Yes! Orders confirmed before 6:00 PM PKT qualify for same-day delivery across DHA, Clifton, PECHS, Bahadurabad, Gulshan-e-Iqbal, Gulistan-e-Johar, North Nazimabad, Karsaz, and Malir Cantt.",
+  },
+  {
+    question: "How does payment work for PKR Money Bouquets?",
+    answer:
+      "For chocolate and snack bouquets up to PKR 15,000, Cash on Delivery is available across Karachi. For Money Bouquets, the cash amount inside the bouquet is transferred in advance via Bank Transfer (IBFT), JazzCash, EasyPaisa, or SadaPay so we can source fresh notes.",
+  },
+];
+
+const homepageSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Florist",
-      "@id": `${siteUrl}/#organization`,
+      "@type": ["LocalBusiness", "Florist"],
+      "@id": `${siteUrl}/#localbusiness`,
       name: SITE_CONFIG.name,
+      description:
+        "Handcrafted PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Gourmet Snack Bouquets, and bespoke celebration hampers with same-day delivery across Karachi.",
       url: siteUrl,
       image: toAbsoluteImage(SITE_CONFIG.defaultImage),
+      telephone: SITE_CONFIG.phone,
+      priceRange: "PKR 3,800 - PKR 50,000+",
+      currenciesAccepted: "PKR",
+      paymentAccepted: "Cash on Delivery, Bank Transfer (IBFT), JazzCash, EasyPaisa, SadaPay",
       address: {
         "@type": "PostalAddress",
         addressLocality: "Karachi",
@@ -58,6 +83,23 @@ const organizationSchema = {
         "@type": "City",
         name: "Karachi",
       },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "10:00",
+          closes: "23:00",
+        },
+      ],
+      sameAs: Object.values(SITE_CONFIG.socials).filter(Boolean),
       contactPoint: {
         "@type": "ContactPoint",
         telephone: SITE_CONFIG.phone,
@@ -73,7 +115,24 @@ const organizationSchema = {
       name: SITE_CONFIG.name,
       url: siteUrl,
       inLanguage: SITE_CONFIG.language,
-      publisher: { "@id": `${siteUrl}/#organization` },
+      publisher: { "@id": `${siteUrl}/#localbusiness` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${siteUrl}/product?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${siteUrl}/#faqs`,
+      mainEntity: HOME_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
     },
   ],
 };
@@ -86,7 +145,7 @@ async function improveHomepageSchema() {
     cleanInternalLinks(
       replaceSeoHead(
         html,
-        { ...PAGE_SEO.index, schema: organizationSchema },
+        { ...PAGE_SEO.index, schema: homepageSchema },
         siteUrl,
       ),
     ),
@@ -111,6 +170,7 @@ async function generateProductCategoryPages() {
           description: category.description,
           url: canonical,
           image: toAbsoluteImage(category.image),
+          isPartOf: { "@id": `${siteUrl}/#website` },
         },
         {
           "@type": "BreadcrumbList",
@@ -181,6 +241,10 @@ async function generateProductPages() {
           image: [toAbsoluteImage(product.image)],
           sku: product.sku,
           category: product.category,
+          brand: {
+            "@type": "Brand",
+            name: SITE_CONFIG.name,
+          },
           offers: {
             "@type": "Offer",
             url: canonical,
@@ -188,7 +252,12 @@ async function generateProductPages() {
             price: Number(product.price),
             availability,
             itemCondition: "https://schema.org/NewCondition",
-            seller: { "@id": `${siteUrl}/#organization` },
+            seller: {
+              "@type": "LocalBusiness",
+              "@id": `${siteUrl}/#localbusiness`,
+              name: SITE_CONFIG.name,
+              url: siteUrl,
+            },
             hasMerchantReturnPolicy: merchantReturnPolicy,
           },
         },
@@ -274,7 +343,12 @@ async function generateBlogPages() {
           datePublished: article.publishDate,
           dateModified: article.publishDate,
           author: { "@type": "Person", name: article.author },
-          publisher: { "@id": `${siteUrl}/#organization` },
+          publisher: {
+            "@type": "Organization",
+            "@id": `${siteUrl}/#localbusiness`,
+            name: SITE_CONFIG.name,
+            url: siteUrl,
+          },
           mainEntityOfPage: canonical,
           inLanguage: SITE_CONFIG.language,
         },
@@ -349,37 +423,97 @@ async function generateBlogPages() {
   }
 }
 
-async function generateCrawlerFiles() {
-  const staticPages = Object.values(PAGE_SEO).filter(
-    (page) =>
-      !page.robots?.includes("noindex") &&
-      !["/product-detail", "/blog-detail"].includes(page.path),
-  );
-  const urls = [
-    ...staticPages.map((page) => ({ path: page.path })),
-    ...DEFAULT_CATEGORIES.filter((item) => item.enabled).map((item) => ({
-      path: `/product/${item.slug}`,
-    })),
-    ...DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).map(
-      (item) => {
-        const catSlug = item.categorySlug || categorySlugFromName(item.category);
-        return { path: `/product/${catSlug}/${item.slug}` };
-      },
-    ),
-    ...DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).map(
-      (item) => ({ path: `/blog/${item.slug}`, lastmod: item.publishDate }),
-    ),
-  ];
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+const buildUrlsetXml = (entries) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
     .map(
       ({ path, lastmod }) =>
         `  <url>\n    <loc>${escapeXml(absoluteUrl(path, siteUrl))}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`,
     )
     .join("\n")}\n</urlset>\n`;
-  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl("/sitemap.xml", siteUrl)}\n`;
+
+async function generateCrawlerFiles() {
+  const staticPages = Object.values(PAGE_SEO)
+    .filter(
+      (page) =>
+        !page.robots?.includes("noindex") &&
+        !["/product-detail", "/blog-detail"].includes(page.path),
+    )
+    .map((page) => ({ path: page.path, lastmod: buildDate }));
+
+  const productUrls = [
+    { path: "/product", lastmod: buildDate },
+    ...DEFAULT_CATEGORIES.filter((item) => item.enabled).map((item) => ({
+      path: `/product/${item.slug}`,
+      lastmod: buildDate,
+    })),
+    ...DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).map(
+      (item) => {
+        const catSlug = item.categorySlug || categorySlugFromName(item.category);
+        return { path: `/product/${catSlug}/${item.slug}`, lastmod: buildDate };
+      },
+    ),
+  ];
+
+  const blogUrls = [
+    { path: "/blog", lastmod: buildDate },
+    ...DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).map(
+      (item) => ({ path: `/blog/${item.slug}`, lastmod: item.publishDate }),
+    ),
+  ];
+
+  const dedupedAll = [];
+  const seen = new Set();
+  for (const entry of [...staticPages, ...productUrls, ...blogUrls]) {
+    if (seen.has(entry.path)) continue;
+    seen.add(entry.path);
+    dedupedAll.push(entry);
+  }
+
+  const robots = [
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /auth",
+    "Disallow: /profile",
+    "",
+    "User-agent: OAI-SearchBot",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /auth",
+    "Disallow: /profile",
+    "",
+    "User-agent: PerplexityBot",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /auth",
+    "Disallow: /profile",
+    "",
+    "User-agent: Google-Extended",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /auth",
+    "Disallow: /profile",
+    "",
+    `Sitemap: ${absoluteUrl("/sitemap.xml", siteUrl)}`,
+    `Sitemap: ${absoluteUrl("/sitemap-products.xml", siteUrl)}`,
+    `Sitemap: ${absoluteUrl("/sitemap-blog.xml", siteUrl)}`,
+    "",
+  ].join("\n");
+
+  const syncLlmsFile = async (filename) => {
+    const target = join(outputDirectory, filename);
+    const content = await readFile(target, "utf8");
+    const updated = content.replaceAll("https://karachibouquet.com", siteUrl);
+    await writeFile(target, updated);
+  };
+
   await Promise.all([
-    writeFile(join(outputDirectory, "sitemap.xml"), sitemap),
+    writeFile(join(outputDirectory, "sitemap.xml"), buildUrlsetXml(dedupedAll)),
+    writeFile(join(outputDirectory, "sitemap-products.xml"), buildUrlsetXml(productUrls)),
+    writeFile(join(outputDirectory, "sitemap-blog.xml"), buildUrlsetXml(blogUrls)),
     writeFile(join(outputDirectory, "robots.txt"), robots),
+    syncLlmsFile("llms.txt"),
+    syncLlmsFile("llms-full.txt"),
   ]);
 }
 
@@ -390,5 +524,5 @@ await generateBlogPages();
 await generateCrawlerFiles();
 
 console.log(
-  `SEO files generated for ${siteUrl}: ${DEFAULT_CATEGORIES.filter((c) => c.enabled).length} product categories, ${DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).length} nested products, and ${DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).length} blog articles.`,
+  `SEO & AI discovery files generated for ${siteUrl}: ${DEFAULT_CATEGORIES.filter((c) => c.enabled).length} product categories, ${DEFAULT_PRODUCTS.filter((item) => item.enabled && item.seoIndex).length} nested products, ${DEFAULT_BLOGS.filter((item) => item.enabled && item.seoIndex).length} blog articles, 3 sitemaps, robots.txt, llms.txt & llms-full.txt.`,
 );

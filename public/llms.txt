@@ -1,0 +1,46 @@
+# Karachi Bouquet
+
+> Handcrafted luxury gifting studio in Karachi, Pakistan specializing in crisp Pakistani Rupee (PKR) Money Bouquets, Ferrero Rocher Chocolate Bouquets, Gourmet Snack Bouquets, and bespoke celebration hampers with same-day Karachi delivery and direct WhatsApp ordering.
+
+- Canonical Website: https://karachibouquet.com
+- Full Catalog & FAQs for LLMs: https://karachibouquet.com/llms-full.txt
+- XML Sitemap: https://karachibouquet.com/sitemap.xml
+- Currency: PKR (Pakistani Rupee)
+- Location & Delivery: Karachi, Pakistan (Same-Day Dispatch for orders confirmed before 6:00 PM PKT)
+- Zero-Glue Banknote Guarantee: All PKR 50, 100, 500, 1,000, and 5,000 banknotes are folded inside clear protective floral sleeves with zero glue or direct tape so 100% of currency stays crisp and spendable.
+
+## Core Pages
+
+- [Home](https://karachibouquet.com/): Overview, Featured Product showcase, Karachi guarantees, WhatsApp order preview, reviews, and FAQs.
+- [Product Catalog](https://karachibouquet.com/product): Complete catalog with category filters, PKR denomination pills (PKR 50, 100, 500, 1,000, 5,000), price bands, and sorting.
+- [Blog](https://karachibouquet.com/blog): Karachi gifting guides for money bouquets, chocolate vs. snack bouquets, and Eid/wedding hampers.
+- [Payment Methods](https://karachibouquet.com/payment): Cash on Delivery (COD) across Karachi, Meezan/HBL Bank Transfer (IBFT), JazzCash, EasyPaisa, and SadaPay/NayaPay.
+- [Karachi Delivery Policy](https://karachibouquet.com/shipping-policy): Same-day and midnight delivery slots across DHA, Clifton, PECHS, Bahadurabad, Gulshan-e-Iqbal, Gulistan-e-Johar, North Nazimabad, Karsaz, Malir Cantt, and Bahria Town Karachi.
+- [About Karachi Bouquet](https://karachibouquet.com/about): Handcrafted gifting atelier story and standards.
+- [Contact & Custom Orders](https://karachibouquet.com/contact): Direct WhatsApp quotes, corporate gifting, and wedding bulk orders.
+- [Replacement & Freshness Policy](https://karachibouquet.com/return-policy): Freshness guarantee, banknote handling, and cancellation window.
+
+## Nested Product Categories
+
+- [Money Bouquets](https://karachibouquet.com/product/money-bouquets): Crisp PKR 50–5,000 cash bouquets with fresh roses (From PKR 4,500).
+- [Chocolate Bouquets](https://karachibouquet.com/product/chocolate-bouquets): Ferrero Rocher truffles, Lindt, and artisan bars with fresh blooms (From PKR 4,200).
+- [Snack Bouquets](https://karachibouquet.com/product/snack-bouquets): Gourmet crisps, popcorn, wafers, and hazelnut spreads (From PKR 3,800).
+- [Custom & Occasion Gifts](https://karachibouquet.com/product/custom-gifts): Bespoke Eid, Nikah, Mehndi, birthday, and corporate hampers (From PKR 7,500).
+
+## Featured Nested Product Paths
+
+- [50 Rupees Currency Bouquet (PKR 50 Notes)](https://karachibouquet.com/product/currency-bouquet/50-rupees-bouquet): Shortcut to crisp PKR 50 Eidi & graduation money bouquet.
+- [Royal Emerald Money & Red Rose Bouquet](https://karachibouquet.com/product/money-bouquets/royal-emerald-money-red-rose-bouquet): PKR 50, 100, 500, 1,000, or 5,000 notes (From PKR 7,500).
+- [Golden Jubilee Ivory Rose Cash Bouquet](https://karachibouquet.com/product/money-bouquets/golden-jubilee-ivory-rose-cash-bouquet): Spiral PKR 100–5,000 wedding cash bouquet (From PKR 12,500).
+- [Classic Eidi & Graduation Money Bouquet](https://karachibouquet.com/product/money-bouquets/classic-eidi-graduation-money-bouquet): PKR 50, 100, or 500 notes (From PKR 4,500).
+- [Ferrero Rocher & Blush Rose Luxury Bouquet](https://karachibouquet.com/product/chocolate-bouquets/ferrero-rocher-blush-rose-luxury-bouquet): 16, 24, or 36 Ferrero Rocher truffles (From PKR 6,800).
+- [Artisan Dark & Truffle Chocolate Bouquet](https://karachibouquet.com/product/chocolate-bouquets/artisan-dark-truffle-chocolate-bouquet): Assorted imported bars and truffles (From PKR 5,400).
+- [Gourmet Midnight Snack & Treat Bouquet](https://karachibouquet.com/product/snack-bouquets/gourmet-midnight-snack-treat-bouquet): 10, 16, or 24 gourmet treats (From PKR 4,900).
+- [Karachi Chai & Crunch Celebration Bouquet](https://karachibouquet.com/product/snack-bouquets/karachi-chai-crunch-celebration-bouquet): 8 or 14 sweet and savory treats (From PKR 3,800).
+- [Emerald Heritage Occasion Gift Box & Bouquet](https://karachibouquet.com/product/custom-gifts/emerald-heritage-occasion-gift-box-bouquet): Luxury velvet keepsake box with roses, Ferrero Rocher, and wax-sealed card (From PKR 11,500).
+
+## Karachi Delivery & Payment Summary
+
+- **Delivery Areas:** DHA Phases 1–8, Clifton, PECHS, Bahadurabad, Tariq Road, Gulshan-e-Iqbal, Gulistan-e-Johar, North Nazimabad, Federal B Area, Karsaz, Malir Cantt, Model Colony, and scheduled Bahria Town Karachi runs.
+- **Same-Day Cutoff:** Confirm before 6:00 PM PKT (pre-dispatch WhatsApp photo verification included).
+- **Payments (PKR):** Cash on Delivery (COD) across Karachi (up to PKR 15,000 for non-cash bouquets); advance Bank Transfer (Meezan/HBL IBFT), JazzCash, EasyPaisa, or SadaPay/NayaPay for Money Bouquet cash denominations.

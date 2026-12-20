@@ -26,7 +26,7 @@ const pageSeeds = [
     metaTitle: "Karachi Bouquet | Money, Chocolate & Snack Bouquets in Karachi",
     metaDescription:
       "Handcrafted PKR Money Bouquets, Ferrero Rocher Chocolate Bouquets, Snack Bouquets, and custom gifts delivered same-day in Karachi.",
-    canonical: "https://karachi-bouquet-store.vercel.app/",
+    canonical: "https://karachibouquet.com/",
     keywords: "Karachi Bouquet, money bouquet Karachi, chocolate bouquet Karachi, snack bouquet",
     enabled: true,
     seoIndex: true,
@@ -42,7 +42,7 @@ const pageSeeds = [
     metaTitle: "Product | Money, Chocolate & Snack Bouquets | Karachi Bouquet",
     metaDescription:
       "Explore our complete Karachi Bouquet product catalog and order directly on WhatsApp.",
-    canonical: "https://karachi-bouquet-store.vercel.app/product",
+    canonical: "https://karachibouquet.com/product",
     keywords: "Karachi bouquets, gift delivery Karachi, WhatsApp bouquet order",
     enabled: true,
     seoIndex: true,
@@ -58,7 +58,7 @@ const pageSeeds = [
     metaTitle: "Custom Bouquet Order | Karachi Bouquet",
     metaDescription:
       "Customize your bouquet and place an instant WhatsApp order with Karachi Bouquet.",
-    canonical: "https://karachi-bouquet-store.vercel.app/product/money-bouquets/royal-emerald-money-red-rose-bouquet",
+    canonical: "https://karachibouquet.com/product/money-bouquets/royal-emerald-money-red-rose-bouquet",
     keywords: "money bouquet order Karachi, custom bouquet",
     enabled: true,
     seoIndex: true,
@@ -74,7 +74,7 @@ const pageSeeds = [
     metaTitle: "Gifting Blog & Guides | Karachi Bouquet",
     metaDescription:
       "Read Karachi Bouquet gifting guides for weddings, Eid, birthdays, and graduations.",
-    canonical: "https://karachi-bouquet-store.vercel.app/blog",
+    canonical: "https://karachibouquet.com/blog",
     keywords: "Karachi gifting guide, money bouquet ideas",
     enabled: true,
     seoIndex: true,
@@ -90,7 +90,7 @@ const pageSeeds = [
     metaTitle: "How to Choose a PKR Money Bouquet in Karachi | Karachi Bouquet",
     metaDescription:
       "Guide to PKR note counts, zero-glue folding, and same-day Karachi delivery.",
-    canonical: "https://karachi-bouquet-store.vercel.app/blog/how-to-choose-a-money-bouquet-in-karachi",
+    canonical: "https://karachibouquet.com/blog/how-to-choose-a-money-bouquet-in-karachi",
     keywords: "money bouquet Karachi, PKR cash bouquet",
     enabled: true,
     seoIndex: true,
@@ -106,7 +106,7 @@ const pageSeeds = [
     metaTitle: "About Us | Karachi Bouquet",
     metaDescription:
       "Meet Karachi Bouquet—Karachi's luxury handcrafted gifting atelier.",
-    canonical: "https://karachi-bouquet-store.vercel.app/about",
+    canonical: "https://karachibouquet.com/about",
     keywords: "about Karachi Bouquet, Karachi florist",
     enabled: true,
     seoIndex: true,
@@ -122,7 +122,7 @@ const pageSeeds = [
     metaTitle: "Contact & Custom Orders | Karachi Bouquet",
     metaDescription:
       "Contact Karachi Bouquet on WhatsApp for custom quotes and same-day Karachi delivery.",
-    canonical: "https://karachi-bouquet-store.vercel.app/contact",
+    canonical: "https://karachibouquet.com/contact",
     keywords: "contact Karachi Bouquet, Karachi WhatsApp florist",
     enabled: true,
     seoIndex: true,
@@ -137,7 +137,7 @@ const pageSeeds = [
     metaTitle: "Payment Methods (PKR) | Karachi Bouquet",
     metaDescription:
       "View Karachi Bouquet PKR payment options and submit transfer receipts.",
-    canonical: "https://karachi-bouquet-store.vercel.app/payment",
+    canonical: "https://karachibouquet.com/payment",
     keywords: "Karachi Bouquet payment, IBFT, JazzCash, EasyPaisa, COD Karachi",
     enabled: true,
     seoIndex: true,
@@ -153,7 +153,7 @@ const pageSeeds = [
     metaTitle: "Order & Replacement Policy | Karachi Bouquet",
     metaDescription:
       "Read Karachi Bouquet's freshness guarantee, cancellation window, and replacement terms.",
-    canonical: "https://karachi-bouquet-store.vercel.app/return-policy",
+    canonical: "https://karachibouquet.com/return-policy",
     keywords: "Karachi Bouquet policy, bouquet replacement",
     enabled: true,
     seoIndex: true,
@@ -239,7 +239,7 @@ function updatePagePreview() {
   document.querySelector("[data-page-preview-title]").textContent =
     data.metaTitle || "Page title";
   document.querySelector("[data-page-preview-url]").textContent =
-    data.canonical || "https://karachi-bouquet-store.vercel.app/page";
+    data.canonical || "https://karachibouquet.com/page";
   document.querySelector("[data-page-preview-description]").textContent =
     data.metaDescription || "Meta description preview";
 }
