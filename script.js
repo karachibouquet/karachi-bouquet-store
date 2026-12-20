@@ -430,6 +430,45 @@ onReady(() => {
     }
   } catch {}
 
+  // Homepage Featured Product Category Pills (capped at max 6)
+  const homeCategoryPills = document.querySelector("[data-home-category-pills]");
+  if (homeCategoryPills) {
+    let sourceCategories = DEFAULT_CATEGORIES;
+    try {
+      const storedCats = JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.categories) || "null",
+      );
+      if (Array.isArray(storedCats) && storedCats.length) {
+        sourceCategories = storedCats.map((cat, idx) =>
+          typeof cat === "string"
+            ? {
+                name: cat,
+                slug: categorySlugFromName(cat),
+                enabled: true,
+                sortOrder: idx + 1,
+              }
+            : {
+                ...cat,
+                slug: cat.slug || categorySlugFromName(cat.name),
+                enabled: cat.enabled ?? true,
+              },
+        );
+      }
+    } catch {}
+    const cappedCategories = sourceCategories
+      .filter((item) => item && item.enabled !== false && item.name)
+      .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99))
+      .slice(0, 6);
+    if (cappedCategories.length) {
+      homeCategoryPills.innerHTML = cappedCategories
+        .map(
+          (cat) =>
+            `<a class="pkr-pill" href="${categoryProductHref(cat.slug)}">${contentEscape(cat.name)}</a>`,
+        )
+        .join("");
+    }
+  }
+
   // Homepage Continuous Right-to-Left Featured Product Marquee
   const featuredMarqueeTrack = document.querySelector("[data-featured-marquee]");
   if (featuredMarqueeTrack) {
