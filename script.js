@@ -13,6 +13,7 @@ import {
 } from "./catalog.js";
 import { DEFAULT_BLOGS } from "./blog-catalog.js";
 import { SITE_CONFIG, absoluteUrl } from "./seo.config.js";
+import { initSmartSearch } from "./smart-search.js";
 import { applyStoreTheme } from "./theme-config.js";
 import {
   KARACHI_DELIVERY_AREAS,
@@ -300,19 +301,7 @@ onReady(() => {
   const mainEl = document.querySelector("main");
   if (mainEl && !mainEl.id) mainEl.id = "main-content";
 
-  document.querySelectorAll('.search input[type="search"]').forEach((input) => {
-    if (!input.getAttribute("aria-label")) {
-      input.setAttribute("aria-label", "Search bouquets and gifts");
-    }
-    if (!input.hasAttribute("data-search-products")) {
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && input.value.trim()) {
-          event.preventDefault();
-          location.href = `/product?q=${encodeURIComponent(input.value.trim())}`;
-        }
-      });
-    }
-  });
+  initSmartSearch({ products: visibleProducts, productHref });
 
   document.querySelectorAll("img").forEach((image) => {
     image.decoding = "async";
