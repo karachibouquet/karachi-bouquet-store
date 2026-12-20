@@ -21,7 +21,7 @@ const pageSeeds = [
     stepsHeadingLevel: "h2",
     testimonialsHeading: "Loved Across Karachi",
     testimonialsHeadingLevel: "h2",
-    faqHeading: "Frequently Asked Questions",
+    faqHeading: "FAQs",
     faqHeadingLevel: "h2",
     metaTitle: "Karachi Bouquet | Money, Chocolate & Snack Bouquets in Karachi",
     metaDescription:
