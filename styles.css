@@ -2644,24 +2644,37 @@ textarea {
   opacity: 0.55;
 }
 
-/* Full-Bleed Hero Inside Rounded Container */
+/* Full-Bleed Edge-to-Edge Hero */
 .hero-band {
-  padding-block: clamp(18px, 3vw, 30px) clamp(18px, 2.5vw, 28px);
-  background: linear-gradient(180deg, var(--surface-soft) 0%, var(--surface) 100%);
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: var(--primary);
 }
 
 .hero-card {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 430px;
-  padding: clamp(28px, 4.2vw, 52px);
-  border-radius: 20px;
+  width: 100%;
+  min-height: 440px;
+  padding-block: clamp(32px, 4.5vw, 56px);
+  padding-inline: 0;
+  border-radius: 0;
   background: var(--primary);
-  border: 1px solid rgba(184, 138, 68, 0.36);
-  box-shadow: var(--shadow-strong);
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid rgba(184, 138, 68, 0.4);
+  box-shadow: none;
   overflow: hidden;
   isolation: isolate;
+}
+
+.hero-card-inner {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
 }
 
 .hero-card .hero-slides {
@@ -2694,9 +2707,9 @@ textarea {
   background: linear-gradient(
     96deg,
     rgba(15, 61, 46, 0.93) 0%,
-    rgba(15, 61, 46, 0.82) 44%,
-    rgba(27, 36, 32, 0.56) 74%,
-    rgba(27, 36, 32, 0.32) 100%
+    rgba(15, 61, 46, 0.82) 42%,
+    rgba(27, 36, 32, 0.56) 72%,
+    rgba(27, 36, 32, 0.28) 100%
   );
 }
 
@@ -2748,8 +2761,8 @@ textarea {
 
 .hero-card .hero-dots {
   position: absolute;
-  right: 20px;
-  bottom: 18px;
+  right: max(20px, calc((100% - var(--container)) / 2));
+  bottom: 20px;
   left: auto;
   transform: none;
   z-index: 3;
@@ -2779,7 +2792,7 @@ textarea {
 
 /* Restored 3-Item Trust / Feature Strip Below Hero */
 .trust-strip-section {
-  padding-block: 10px 26px;
+  padding-block: 24px 28px;
   background: var(--surface);
 }
 
@@ -2807,6 +2820,12 @@ textarea {
 
 .trust-strip-grid .trust-icon .material-symbols-outlined {
   font-size: 24px;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .trust-strip-grid .trust-item strong {
