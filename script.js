@@ -17,6 +17,7 @@ import { initSmartSearch } from "./smart-search.js";
 import { applyStoreTheme } from "./theme-config.js";
 import {
   KARACHI_DELIVERY_AREAS,
+  LEADERSHIP_TEAM,
   PAYMENT_METHODS,
   STORAGE_KEYS,
   STORE_BRAND,
@@ -470,6 +471,62 @@ onReady(() => {
         )
         .join("");
     }
+  }
+
+  // About Page Configurable Leadership Profiles (Owner & Manager alternating rows)
+  const leadershipList = document.querySelector("[data-leadership-list]");
+  if (leadershipList && Array.isArray(LEADERSHIP_TEAM) && LEADERSHIP_TEAM.length) {
+    const phoneIconSvg =
+      '<svg class="leader-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    const igSvg =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>';
+    const fbSvg =
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>';
+    const liSvg =
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>';
+
+    leadershipList.innerHTML = LEADERSHIP_TEAM.map((person, index) => {
+      const isReversed = index % 2 === 1;
+      const waDigits = String(
+        person.whatsappNumber || configuredWhatsApp() || "923161013991",
+      ).replace(/\D/g, "");
+      const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(person.whatsappText || `Assalam-o-Alaikum, I would like to connect with ${person.role} at Karachi Bouquet.`)}`;
+      const socials = person.socials || {};
+      const socialHtml = [
+        socials.instagram
+          ? `<a class="leader-social-btn" href="${contentEscape(socials.instagram)}" target="_blank" rel="noreferrer" aria-label="${contentEscape(person.role)} Instagram">${igSvg}</a>`
+          : "",
+        socials.facebook
+          ? `<a class="leader-social-btn" href="${contentEscape(socials.facebook)}" target="_blank" rel="noreferrer" aria-label="${contentEscape(person.role)} Facebook">${fbSvg}</a>`
+          : "",
+        socials.linkedin
+          ? `<a class="leader-social-btn" href="${contentEscape(socials.linkedin)}" target="_blank" rel="noreferrer" aria-label="${contentEscape(person.role)} LinkedIn">${liSvg}</a>`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
+      const copyBlock = `<div class="leader-copy">
+        <span class="leader-role">${contentEscape(person.role)}</span>
+        <h3>${contentEscape(person.name)}</h3>
+        <p>${contentEscape(person.bio)}</p>
+        <div class="leader-contact-row">
+          <a class="leader-phone-link tabular-nums" href="${contentEscape(person.phoneHref || `tel:+${waDigits}`)}" aria-label="Call ${contentEscape(person.role)} at ${contentEscape(person.phoneDisplay)}">
+            ${phoneIconSvg}<span>${contentEscape(person.phoneDisplay)}</span>
+          </a>
+          <a class="btn btn-whatsapp leader-wa-btn" href="${waHref}" target="_blank" rel="noreferrer" aria-label="Message ${contentEscape(person.role)} on WhatsApp">
+            ${WHATSAPP_BTN_SVG}WhatsApp
+          </a>
+        </div>
+        ${socialHtml ? `<div class="leader-socials" aria-label="${contentEscape(person.role)} social links">${socialHtml}</div>` : ""}
+      </div>`;
+
+      const mediaBlock = `<figure class="leader-media">
+        <img src="${contentEscape(person.image)}" alt="${contentEscape(person.imageAlt || person.name)}" width="1080" height="1080" loading="lazy" decoding="async">
+      </figure>`;
+
+      return `<article class="leader-row${isReversed ? " leader-row--reverse" : ""}" data-leader-id="${contentEscape(person.id)}">${isReversed ? mediaBlock + copyBlock : copyBlock + mediaBlock}</article>`;
+    }).join("");
   }
 
   // Homepage Continuous Right-to-Left Featured Product Marquee

@@ -55,6 +55,47 @@ export const PAYMENT_METHODS = Object.freeze([
 
 export const PKR_DENOMINATIONS = Object.freeze([50, 100, 500, 1000, 5000]);
 
+/**
+ * Configurable leadership profiles shown on the About page.
+ * Update names, phone numbers, WhatsApp numbers, bios, portraits, and social URLs here.
+ */
+export const LEADERSHIP_TEAM = Object.freeze([
+  {
+    id: "owner",
+    role: "Founder & Owner",
+    name: "M. Ammar Hamza",
+    bio: "Leads Karachi Bouquet's design direction, banknote-safe folding standards, and bespoke wedding and corporate gifting concepts across Karachi.",
+    phoneDisplay: "+92 316 1013991",
+    phoneHref: "tel:+923161013991",
+    whatsappNumber: "923161013991",
+    whatsappText: "Assalam-o-Alaikum, I would like to connect with the Owner of Karachi Bouquet regarding a custom order.",
+    image: "/images/leader-owner.jpg",
+    imageAlt: "Founder and Owner of Karachi Bouquet inside the emerald and gold floral studio",
+    socials: {
+      instagram: "https://instagram.com/karachibouquet",
+      facebook: "https://facebook.com/karachibouquet",
+      linkedin: "https://linkedin.com",
+    },
+  },
+  {
+    id: "manager",
+    role: "Studio & Operations Manager",
+    name: "Operations Lead — Karachi Studio",
+    bio: "Oversees daily floristry prep, chilled chocolate quality checks, pre-dispatch WhatsApp photo approvals, and on-time rider coordination across all Karachi areas.",
+    phoneDisplay: "+92 316 1013991",
+    phoneHref: "tel:+923161013991",
+    whatsappNumber: "923161013991",
+    whatsappText: "Assalam-o-Alaikum, I would like to coordinate delivery and order timing with the Karachi Bouquet Studio Manager.",
+    image: "/images/leader-manager.jpg",
+    imageAlt: "Studio and Operations Manager of Karachi Bouquet coordinating bouquet orders",
+    socials: {
+      instagram: "https://instagram.com/karachibouquet",
+      facebook: "https://facebook.com/karachibouquet",
+      linkedin: "https://linkedin.com",
+    },
+  },
+]);
+
 export function formatPKR(amount) {
   const num = Math.round(Number(amount || 0));
   return `PKR ${num.toLocaleString("en-PK")}`;
