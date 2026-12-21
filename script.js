@@ -22,6 +22,7 @@ import {
   STORAGE_KEYS,
   STORE_BRAND,
   formatPKR,
+  getPaymentAccounts,
 } from "./store-config.js";
 import {
   buildOrderMessage,
@@ -527,6 +528,90 @@ onReady(() => {
 
       return `<article class="leader-row${isReversed ? " leader-row--reverse" : ""}" data-leader-id="${contentEscape(person.id)}">${isReversed ? mediaBlock + copyBlock : copyBlock + mediaBlock}</article>`;
     }).join("");
+  }
+
+  // Payment Page Configurable Accounts Grid (Meezan Bank, JazzCash, EasyPaisa)
+  const paymentAccountsGrid = document.querySelector("[data-payment-accounts-grid]");
+  if (paymentAccountsGrid) {
+    const accounts = getPaymentAccounts();
+    const cards = [
+      {
+        key: "meezan-bank",
+        data: accounts.meezanBank,
+        logoW: 364,
+        logoH: 113,
+        copyLabel: "Copy IBAN",
+        copyValue: accounts.meezanBank.iban,
+        rows: [
+          { label: "Account Title", value: accounts.meezanBank.accountTitle, numeric: false },
+          { label: "Account No.", value: accounts.meezanBank.accountNumber, numeric: true },
+          { label: "IBAN", value: accounts.meezanBank.iban, numeric: true, iban: true },
+        ],
+      },
+      {
+        key: "jazzcash",
+        data: accounts.jazzcash,
+        logoW: 170,
+        logoH: 140,
+        copyLabel: "Copy Number",
+        copyValue: accounts.jazzcash.accountNumber,
+        rows: [
+          { label: "Account Title", value: accounts.jazzcash.accountTitle, numeric: false },
+          { label: "JazzCash No.", value: accounts.jazzcash.accountNumber, numeric: true },
+        ],
+      },
+      {
+        key: "easypaisa",
+        data: accounts.easypaisa,
+        logoW: 608,
+        logoH: 134,
+        copyLabel: "Copy Number",
+        copyValue: accounts.easypaisa.accountNumber,
+        rows: [
+          { label: "Account Title", value: accounts.easypaisa.accountTitle, numeric: false },
+          { label: "EasyPaisa No.", value: accounts.easypaisa.accountNumber, numeric: true },
+        ],
+      },
+    ];
+
+    paymentAccountsGrid.innerHTML = cards
+      .map(
+        (card) => `<article class="payment-account-card" data-payment-card="${contentEscape(card.key)}">
+          <div class="payment-account-logo">
+            <img src="${contentEscape(card.data.logo)}" alt="${contentEscape(card.data.logoAlt)}" class="h-8 w-auto object-contain" width="${card.logoW}" height="${card.logoH}" loading="lazy" decoding="async" />
+          </div>
+          <h3>${contentEscape(card.data.label)}</h3>
+          <dl class="payment-account-meta">
+            ${card.rows
+              .map(
+                (r) =>
+                  `<div><dt>${contentEscape(r.label)}</dt><dd class="${r.numeric ? "tabular-nums" : ""}${r.iban ? " payment-iban" : ""}">${contentEscape(r.value)}</dd></div>`,
+              )
+              .join("")}
+          </dl>
+          <p class="payment-account-note">${contentEscape(card.data.note || "")}</p>
+          <button class="copy-account-btn" type="button" data-copy-value="${contentEscape(card.copyValue)}">${contentEscape(card.copyLabel)}</button>
+        </article>`,
+      )
+      .join("");
+
+    paymentAccountsGrid.addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-copy-value]");
+      if (!btn) return;
+      const val = btn.dataset.copyValue || "";
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard?.writeText(val);
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove("copied");
+        }, 1800);
+      } catch {
+        btn.textContent = val;
+      }
+    });
   }
 
   // Homepage Continuous Right-to-Left Featured Product Marquee
@@ -1257,6 +1342,31 @@ onReady(() => {
             ),
           ].join("");
         }
+
+        const checkoutPaymentInfo = orderForm.querySelector("[data-checkout-payment-info]");
+        const renderCheckoutPaymentInfo = () => {
+          if (!checkoutPaymentInfo || !paymentSelect) return;
+          const val = (paymentSelect.value || "").toLowerCase();
+          const accounts = getPaymentAccounts();
+          if (val.includes("meezan") || val.includes("bank transfer") || val.includes("ibft")) {
+            const acc = accounts.meezanBank;
+            checkoutPaymentInfo.hidden = false;
+            checkoutPaymentInfo.innerHTML = `<img src="${contentEscape(acc.logo)}" alt="${contentEscape(acc.logoAlt)}" class="h-8 w-auto object-contain" width="364" height="113" /><div><strong>${contentEscape(acc.accountTitle)}</strong><span>Acc: <b class="tabular-nums">${contentEscape(acc.accountNumber)}</b> · IBAN: <b class="tabular-nums">${contentEscape(acc.iban)}</b></span></div>`;
+          } else if (val.includes("jazzcash")) {
+            const acc = accounts.jazzcash;
+            checkoutPaymentInfo.hidden = false;
+            checkoutPaymentInfo.innerHTML = `<img src="${contentEscape(acc.logo)}" alt="${contentEscape(acc.logoAlt)}" class="h-8 w-auto object-contain" width="170" height="140" /><div><strong>${contentEscape(acc.accountTitle)}</strong><span>JazzCash No.: <b class="tabular-nums">${contentEscape(acc.accountNumber)}</b></span></div>`;
+          } else if (val.includes("easypaisa")) {
+            const acc = accounts.easypaisa;
+            checkoutPaymentInfo.hidden = false;
+            checkoutPaymentInfo.innerHTML = `<img src="${contentEscape(acc.logo)}" alt="${contentEscape(acc.logoAlt)}" class="h-8 w-auto object-contain" width="608" height="134" /><div><strong>${contentEscape(acc.accountTitle)}</strong><span>EasyPaisa No.: <b class="tabular-nums">${contentEscape(acc.accountNumber)}</b></span></div>`;
+          } else {
+            checkoutPaymentInfo.hidden = true;
+            checkoutPaymentInfo.innerHTML = "";
+          }
+        };
+        paymentSelect?.addEventListener("change", renderCheckoutPaymentInfo);
+        renderCheckoutPaymentInfo();
 
         // Default delivery date to today
         if (dateInput && !dateInput.value) {

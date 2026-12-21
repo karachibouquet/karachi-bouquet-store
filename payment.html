@@ -4,7 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payment Methods (PKR) | Karachi Bouquet</title>
-  <meta name="description" content="Karachi Bouquet payment methods: Cash on Delivery in Karachi, Meezan/HBL Bank Transfer (IBFT), JazzCash, EasyPaisa, and SadaPay.">
+  <meta name="description" content="Karachi Bouquet payment methods: Meezan Bank (IBFT / Raast), JazzCash, EasyPaisa, and Cash on Delivery across Karachi.">
+  <link rel="canonical" href="https://karachibouquet.com/payment">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Payment Methods (PKR) | Karachi Bouquet">
+  <meta property="og:description" content="Pay conveniently in PKR via Meezan Bank IBFT/Raast, JazzCash, EasyPaisa, or Cash on Delivery in Karachi.">
+  <meta property="og:url" content="https://karachibouquet.com/payment">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Roboto:wght@400;500;700;900&display=swap">
@@ -24,13 +30,13 @@
     <header class="site-header">
       <div class="container nav">
         <button class="mobile-nav-button" type="button" aria-label="Open menu" aria-expanded="false" data-menu-button><span class="material-symbols-outlined">menu</span></button>
-        <a class="brand" href="index.html">Karachi <span class="brand-accent">Bouquet</span></a>
+        <a class="brand" href="/">Karachi <span class="brand-accent">Bouquet</span></a>
         <nav class="nav-links" aria-label="Main navigation">
-          <a href="index.html" data-page-link="home">Home</a>
+          <a href="/" data-page-link="home">Home</a>
           <a href="/product" data-page-link="product">Product</a>
           <a href="/blog" data-page-link="blog">Blog</a>
-          <a href="about.html" data-page-link="about">About</a>
-          <a href="contact.html" data-page-link="contact">Contact</a>
+          <a href="/about" data-page-link="about">About</a>
+          <a href="/contact" data-page-link="contact">Contact</a>
         </nav>
         <div class="nav-actions">
           <div class="search"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search here..." aria-label="Search here"></div>
@@ -40,11 +46,11 @@
       </div>
       <div class="mobile-panel" data-mobile-panel>
         <nav aria-label="Mobile navigation">
-          <a href="index.html" data-page-link="home">Home</a>
+          <a href="/" data-page-link="home">Home</a>
           <a href="/product" data-page-link="product">Product</a>
           <a href="/blog" data-page-link="blog">Blog</a>
-          <a href="about.html" data-page-link="about">About</a>
-          <a href="contact.html" data-page-link="contact">Contact</a>
+          <a href="/about" data-page-link="about">About</a>
+          <a href="/contact" data-page-link="contact">Contact</a>
           <a class="btn btn-primary" href="#" data-whatsapp data-item="Karachi Bouquet order">Order on WhatsApp</a>
         </nav>
       </div>
@@ -55,28 +61,67 @@
         <div class="container">
           <span class="eyebrow"><span class="material-symbols-outlined">payments</span>Transparent PKR Payments</span>
           <h1>Karachi Bouquet Payment Methods</h1>
-          <p>Pay conveniently in Pakistani Rupees via Cash on Delivery in Karachi, Bank Transfer (IBFT), JazzCash, EasyPaisa, or SadaPay/NayaPay.</p>
+          <p>Pay conveniently in Pakistani Rupees via Meezan Bank (IBFT / Raast), JazzCash, EasyPaisa, or Cash on Delivery across Karachi.</p>
         </div>
       </section>
 
       <section class="section">
         <div class="container">
-          <div class="benefit-grid" style="margin-bottom:36px;">
+          <div class="payment-section-head">
+            <h2>Official Transfer &amp; Wallet Accounts</h2>
+            <p>Confirm your bouquet total on WhatsApp first, then transfer directly to any of our verified PKR accounts below.</p>
+          </div>
+
+          <div class="payment-accounts-grid" data-payment-accounts-grid>
+            <article class="payment-account-card" data-payment-card="meezan-bank">
+              <div class="payment-account-logo">
+                <img src="/payments/meezan-bank.webp" alt="Meezan Bank" class="h-8 w-auto object-contain" width="364" height="113" loading="lazy" decoding="async" />
+              </div>
+              <h3>Meezan Bank (IBFT / Raast)</h3>
+              <dl class="payment-account-meta">
+                <div><dt>Account Title</dt><dd>Karachi Bouquet</dd></div>
+                <div><dt>Account No.</dt><dd class="tabular-nums">0101-0100000000</dd></div>
+                <div><dt>IBAN</dt><dd class="tabular-nums payment-iban">PK00MEZN0001010100000000</dd></div>
+              </dl>
+              <p class="payment-account-note">Instant IBFT &amp; Raast transfer accepted from any Pakistani bank.</p>
+              <button class="copy-account-btn" type="button" data-copy-value="PK00MEZN0001010100000000">Copy IBAN</button>
+            </article>
+
+            <article class="payment-account-card" data-payment-card="jazzcash">
+              <div class="payment-account-logo">
+                <img src="/payments/jazzcash.webp" alt="JazzCash" class="h-8 w-auto object-contain" width="170" height="140" loading="lazy" decoding="async" />
+              </div>
+              <h3>JazzCash</h3>
+              <dl class="payment-account-meta">
+                <div><dt>Account Title</dt><dd>Karachi Bouquet</dd></div>
+                <div><dt>JazzCash No.</dt><dd class="tabular-nums">0316-1013991</dd></div>
+              </dl>
+              <p class="payment-account-note">Instant mobile wallet &amp; Raast transfer for same-day Karachi dispatch.</p>
+              <button class="copy-account-btn" type="button" data-copy-value="0316-1013991">Copy Number</button>
+            </article>
+
+            <article class="payment-account-card" data-payment-card="easypaisa">
+              <div class="payment-account-logo">
+                <img src="/payments/easypaisa.webp" alt="EasyPaisa" class="h-8 w-auto object-contain" width="608" height="134" loading="lazy" decoding="async" />
+              </div>
+              <h3>EasyPaisa</h3>
+              <dl class="payment-account-meta">
+                <div><dt>Account Title</dt><dd>Karachi Bouquet</dd></div>
+                <div><dt>EasyPaisa No.</dt><dd class="tabular-nums">0316-1013991</dd></div>
+              </dl>
+              <p class="payment-account-note">Fast EasyPaisa wallet transfer for express &amp; midnight gift deliveries.</p>
+              <button class="copy-account-btn" type="button" data-copy-value="0316-1013991">Copy Number</button>
+            </article>
+          </div>
+
+          <div class="payment-policy-strip">
             <div class="benefit">
               <span class="material-symbols-outlined">local_shipping</span>
-              <div><strong>Cash on Delivery (Karachi)</strong><span>Available for Chocolate, Snack, and Custom Gift bouquets up to PKR 15,000 when recipient pays at the door.</span></div>
-            </div>
-            <div class="benefit">
-              <span class="material-symbols-outlined">account_balance</span>
-              <div><strong>Bank Transfer (IBFT / Raast)</strong><span>Instant transfer via Meezan Bank, HBL, or any Pakistani bank app. Account details are shared upon WhatsApp confirmation.</span></div>
-            </div>
-            <div class="benefit">
-              <span class="material-symbols-outlined">smartphone</span>
-              <div><strong>JazzCash &amp; EasyPaisa</strong><span>Fast mobile wallet payments for same-day dispatch and surprise gift deliveries across Karachi.</span></div>
+              <div><strong>Cash on Delivery (Karachi)</strong><span>Available for Chocolate, Snack, and Custom Gift bouquets up to <span class="tabular-nums">PKR 15,000</span> when the recipient pays at the door.</span></div>
             </div>
             <div class="benefit">
               <span class="material-symbols-outlined">verified</span>
-              <div><strong>Money Bouquet Policy</strong><span>For PKR Money Bouquets, the currency value inside the bouquet is transferred in advance so our studio sources crisp banknotes.</span></div>
+              <div><strong>Money Bouquet Policy</strong><span>For <span class="tabular-nums">PKR 50–5,000</span> Money Bouquets, the currency value inside the bouquet is transferred in advance so our studio sources crisp banknotes.</span></div>
             </div>
           </div>
 
@@ -92,7 +137,7 @@
             </div>
             <label>Payment Method
               <select class="field" name="method" required>
-                <option value="Bank Transfer (IBFT / Raast)">Bank Transfer (IBFT / Raast)</option>
+                <option value="Meezan Bank (IBFT / Raast)">Meezan Bank (IBFT / Raast)</option>
                 <option value="JazzCash">JazzCash</option>
                 <option value="EasyPaisa">EasyPaisa</option>
                 <option value="SadaPay / NayaPay">SadaPay / NayaPay</option>
@@ -102,7 +147,7 @@
               <input class="field" type="file" accept="image/*,.pdf" required data-slip-file>
               <small data-slip-name>No file selected</small>
             </label>
-            <button class="btn btn-whatsapp" type="submit"><span class="material-symbols-outlined">upload</span>Send Payment Confirmation</button>
+            <button class="btn btn-whatsapp" type="submit"><svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.79 14.01c-.24.68-1.42 1.3-1.97 1.38-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4Z"/></svg>Send Payment Confirmation</button>
           </form>
         </div>
       </section>
@@ -112,7 +157,7 @@
       <div class="container footer-grid">
         <div><h3>Karachi Bouquet</h3><p>Karachi's handcrafted gifting studio for PKR Money Bouquets, Chocolate Bouquets, Snack Bouquets &amp; bespoke occasion hampers.</p><div class="socials"><a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">f</a><a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">ig</a><a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube">yt</a><a href="https://tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok">tt</a></div></div>
         <div><h4>Shop Products</h4><div class="footer-links"><a href="/product">Product Catalog</a><a href="/product/money-bouquets">Money Bouquets</a><a href="/product/chocolate-bouquets">Chocolate Bouquets</a><a href="/product/snack-bouquets">Snack Bouquets</a><a href="/product/custom-gifts">Custom Gifts</a></div></div>
-        <div><h4>Customer Care</h4><div class="footer-links"><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="payment.html">Payment Methods</a><a href="shipping-policy.html">Karachi Delivery</a><a href="return-policy.html">Replacement Policy</a></div></div>
+        <div><h4>Customer Care</h4><div class="footer-links"><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/payment">Payment Methods</a><a href="/shipping-policy">Karachi Delivery</a><a href="/return-policy">Replacement Policy</a></div></div>
         <div><h4>Order on WhatsApp</h4><p>Daily 10:00 AM – 11:00 PM PKT · Same-Day Karachi Dispatch</p><a class="btn btn-whatsapp card-button" href="#" data-whatsapp data-item="Karachi Bouquet order"><svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.79 14.01c-.24.68-1.42 1.3-1.97 1.38-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4Z"/></svg>Chat on WhatsApp</a></div>
       </div>
       <div class="container footer-bottom"><span>&copy; 2026 Karachi Bouquet. Handcrafted Gifting in Karachi.</span><span>Karachi, Pakistan (PKR)</span></div>

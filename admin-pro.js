@@ -1,4 +1,5 @@
 import { STORE_THEMES, applyStoreTheme } from "./theme-config.js";
+import { DEFAULT_PAYMENT_ACCOUNTS } from "./store-config.js";
 
 (() => {
   const db = window.KarachiBouquetDB,
@@ -149,7 +150,7 @@ import { STORE_THEMES, applyStoreTheme } from "./theme-config.js";
             .map((payment) =>
               row(
                 "payments",
-                `${esc(payment.customer_name)} · $${Number(payment.amount).toLocaleString("en-PK")}`,
+                `${esc(payment.customer_name)} · PKR ${Number(payment.amount).toLocaleString("en-PK")}`,
                 `${esc(payment.method)} · ${new Date(payment.created_at).toLocaleDateString("en-PK")}`,
                 statusSelect(payment, "payment_confirmations", [
                   "pending_verification",
@@ -206,12 +207,51 @@ import { STORE_THEMES, applyStoreTheme } from "./theme-config.js";
       "settings",
       `<form class="pro-settings" data-settings-form>
         <div class="content-form-row"><label>Business name<input class="field" name="businessName" value="${esc(settings.businessName || "Karachi Bouquet")}"></label><label>Store tagline<input class="field" name="tagline" value="${esc(settings.tagline || "Handcrafted Money, Chocolate & Snack Bouquets in Karachi")}"></label></div>
-        <div class="content-form-row"><label>WhatsApp number<input class="field" name="whatsapp" inputmode="numeric" placeholder="923001234567" value="${esc(settings.whatsapp || "")}"></label><label>Support email<input class="field" type="email" name="email" value="${esc(settings.email || "")}"></label></div>
+        <div class="content-form-row"><label>WhatsApp number<input class="field tabular-nums" name="whatsapp" inputmode="numeric" placeholder="923161013991" value="${esc(settings.whatsapp || "")}"></label><label>Support email<input class="field" type="email" name="email" value="${esc(settings.email || "")}"></label></div>
         <fieldset class="theme-picker"><legend>Store colour theme</legend><p>Selecting a theme instantly updates the storefront preview.</p><div>${STORE_THEMES.map((theme) => `<label style="--theme-colour:${theme.primary};--theme-soft:${theme.soft}"><input type="radio" name="theme" value="${theme.id}" ${(settings.theme || "karachi-emerald") === theme.id ? "checked" : ""}><span><i></i><b>${theme.name}</b><small>${theme.primary}</small></span></label>`).join("")}</div></fieldset>
-        <div class="content-form-row"><label>Custom primary colour<input class="field" type="color" name="primaryColor" value="${esc(settings.primaryColor || "#0F3D2E")}"><small>Selecting a preset will automatically update this color.</small></label><label>Default Karachi delivery fee (PKR)<input class="field" type="number" min="0" name="deliveryFee" value="${esc(settings.deliveryFee || "350")}"></label></div>
+        <div class="content-form-row"><label>Custom primary colour<input class="field" type="color" name="primaryColor" value="${esc(settings.primaryColor || "#0F3D2E")}"><small>Selecting a preset will automatically update this color.</small></label><label>Default Karachi delivery fee (PKR)<input class="field tabular-nums" type="number" min="0" name="deliveryFee" value="${esc(settings.deliveryFee || "350")}"></label></div>
         <div class="content-form-row"><label>Default delivery treatment<select class="field" name="deliveryMode"><option value="separate" ${(settings.deliveryMode || "separate")==="separate"?"selected":""}>Charge by Karachi area</option><option value="owner_confirm" ${settings.deliveryMode==="owner_confirm"?"selected":""}>Confirm on WhatsApp</option><option value="included" ${settings.deliveryMode==="included"?"selected":""}>Included in bouquet price</option><option value="free" ${settings.deliveryMode==="free"?"selected":""}>Free Karachi delivery</option></select></label><label>Same-day cutoff (PKT)<input class="field" name="cutoffTime" value="${esc(settings.cutoffTime || "6:00 PM PKT")}"></label></div>
         <div class="content-form-row"><label>Facebook URL<input class="field" type="url" name="facebook" value="${esc(settings.facebook || "")}"></label><label>Instagram URL<input class="field" type="url" name="instagram" value="${esc(settings.instagram || "")}"></label></div>
-        <details><summary>Payment and wallet settings</summary><div class="content-form-row"><label>Easypaisa / JazzCash / IBFT<input class="field" name="wallet" placeholder="Account number or IBAN" value="${esc(settings.wallet || "")}"></label><label>Account title<input class="field" name="accountTitle" value="${esc(settings.accountTitle || "Karachi Bouquet")}"></label></div></details>
+        <details open class="admin-payment-settings">
+          <summary>Payment &amp; Checkout Account Settings (Meezan Bank, JazzCash, EasyPaisa)</summary>
+          <p class="admin-payment-hint">Update account numbers and IBAN below — live payment cards on /payment and checkout update automatically without editing logo images.</p>
+          <div class="admin-payment-grid">
+            <div class="admin-payment-card">
+              <div class="admin-payment-card-head">
+                <img src="/payments/meezan-bank.webp" alt="Meezan Bank" class="h-8 w-auto object-contain" width="364" height="113" />
+                <span>Meezan Bank (IBFT / Raast)</span>
+              </div>
+              <div class="content-form-row">
+                <label>Account Title<input class="field" name="meezanTitle" placeholder="Karachi Bouquet" value="${esc(settings.meezanTitle || settings.accountTitle || DEFAULT_PAYMENT_ACCOUNTS.meezanBank.accountTitle)}"></label>
+                <label>Account Number<input class="field tabular-nums" name="meezanAccountNumber" placeholder="0101-0100000000" value="${esc(settings.meezanAccountNumber || DEFAULT_PAYMENT_ACCOUNTS.meezanBank.accountNumber)}"></label>
+              </div>
+              <div class="content-form-row">
+                <label>Meezan Bank IBAN<input class="field tabular-nums" name="meezanIban" placeholder="PK00MEZN0001010100000000" value="${esc(settings.meezanIban || DEFAULT_PAYMENT_ACCOUNTS.meezanBank.iban)}"></label>
+                <label>Branch / Note<input class="field" name="meezanBranch" placeholder="Karachi Main Branch" value="${esc(settings.meezanBranch || DEFAULT_PAYMENT_ACCOUNTS.meezanBank.branch)}"></label>
+              </div>
+            </div>
+            <div class="admin-payment-card">
+              <div class="admin-payment-card-head">
+                <img src="/payments/jazzcash.webp" alt="JazzCash" class="h-8 w-auto object-contain" width="170" height="140" />
+                <span>JazzCash Mobile Wallet</span>
+              </div>
+              <div class="content-form-row">
+                <label>JazzCash Account Number<input class="field tabular-nums" name="jazzcashNumber" inputmode="tel" placeholder="0316-1013991" value="${esc(settings.jazzcashNumber || DEFAULT_PAYMENT_ACCOUNTS.jazzcash.accountNumber)}"></label>
+                <label>Account Title<input class="field" name="jazzcashTitle" placeholder="Karachi Bouquet" value="${esc(settings.jazzcashTitle || settings.accountTitle || DEFAULT_PAYMENT_ACCOUNTS.jazzcash.accountTitle)}"></label>
+              </div>
+            </div>
+            <div class="admin-payment-card">
+              <div class="admin-payment-card-head">
+                <img src="/payments/easypaisa.webp" alt="EasyPaisa" class="h-8 w-auto object-contain" width="608" height="134" />
+                <span>EasyPaisa Mobile Wallet</span>
+              </div>
+              <div class="content-form-row">
+                <label>EasyPaisa Account Number<input class="field tabular-nums" name="easypaisaNumber" inputmode="tel" placeholder="0316-1013991" value="${esc(settings.easypaisaNumber || DEFAULT_PAYMENT_ACCOUNTS.easypaisa.accountNumber)}"></label>
+                <label>Account Title<input class="field" name="easypaisaTitle" placeholder="Karachi Bouquet" value="${esc(settings.easypaisaTitle || settings.accountTitle || DEFAULT_PAYMENT_ACCOUNTS.easypaisa.accountTitle)}"></label>
+              </div>
+            </div>
+          </div>
+        </details>
         <button class="admin-btn primary">Save settings</button>
       </form>`,
     );

@@ -56,6 +56,92 @@ export const PAYMENT_METHODS = Object.freeze([
 export const PKR_DENOMINATIONS = Object.freeze([50, 100, 500, 1000, 5000]);
 
 /**
+ * Configurable payment accounts (EasyPaisa, JazzCash, Meezan Bank).
+ * Update defaults here or override live via Admin -> Business Center -> Settings.
+ */
+export const DEFAULT_PAYMENT_ACCOUNTS = Object.freeze({
+  meezanBank: Object.freeze({
+    id: "meezan-bank",
+    label: "Meezan Bank (IBFT / Raast)",
+    logo: "/payments/meezan-bank.webp",
+    logoAlt: "Meezan Bank",
+    accountTitle: "Karachi Bouquet",
+    accountNumber: "0101-0100000000",
+    iban: "PK00MEZN0001010100000000",
+    branch: "Karachi Main Branch (Confirm on WhatsApp before transfer)",
+    note: "Instant IBFT & Raast transfer accepted from any Pakistani bank.",
+  }),
+  jazzcash: Object.freeze({
+    id: "jazzcash",
+    label: "JazzCash",
+    logo: "/payments/jazzcash.webp",
+    logoAlt: "JazzCash",
+    accountTitle: "Karachi Bouquet",
+    accountNumber: "0316-1013991",
+    note: "Instant mobile wallet & Raast transfer for same-day Karachi dispatch.",
+  }),
+  easypaisa: Object.freeze({
+    id: "easypaisa",
+    label: "EasyPaisa",
+    logo: "/payments/easypaisa.webp",
+    logoAlt: "EasyPaisa",
+    accountTitle: "Karachi Bouquet",
+    accountNumber: "0316-1013991",
+    note: "Fast EasyPaisa wallet transfer for express & midnight gift deliveries.",
+  }),
+});
+
+export function getPaymentAccounts() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "{}") || {};
+  } catch {
+    saved = {};
+  }
+  const clean = (val, fallback) => {
+    const str = String(val ?? "").trim();
+    return str || fallback;
+  };
+  return {
+    meezanBank: {
+      ...DEFAULT_PAYMENT_ACCOUNTS.meezanBank,
+      accountTitle: clean(
+        saved.meezanTitle || saved.accountTitle,
+        DEFAULT_PAYMENT_ACCOUNTS.meezanBank.accountTitle,
+      ),
+      accountNumber: clean(
+        saved.meezanAccountNumber,
+        DEFAULT_PAYMENT_ACCOUNTS.meezanBank.accountNumber,
+      ),
+      iban: clean(saved.meezanIban, DEFAULT_PAYMENT_ACCOUNTS.meezanBank.iban),
+      branch: clean(saved.meezanBranch, DEFAULT_PAYMENT_ACCOUNTS.meezanBank.branch),
+    },
+    jazzcash: {
+      ...DEFAULT_PAYMENT_ACCOUNTS.jazzcash,
+      accountTitle: clean(
+        saved.jazzcashTitle || saved.accountTitle,
+        DEFAULT_PAYMENT_ACCOUNTS.jazzcash.accountTitle,
+      ),
+      accountNumber: clean(
+        saved.jazzcashNumber,
+        DEFAULT_PAYMENT_ACCOUNTS.jazzcash.accountNumber,
+      ),
+    },
+    easypaisa: {
+      ...DEFAULT_PAYMENT_ACCOUNTS.easypaisa,
+      accountTitle: clean(
+        saved.easypaisaTitle || saved.accountTitle,
+        DEFAULT_PAYMENT_ACCOUNTS.easypaisa.accountTitle,
+      ),
+      accountNumber: clean(
+        saved.easypaisaNumber,
+        DEFAULT_PAYMENT_ACCOUNTS.easypaisa.accountNumber,
+      ),
+    },
+  };
+}
+
+/**
  * Configurable leadership profiles shown on the About page.
  * Update names, phone numbers, WhatsApp numbers, bios, portraits, and social URLs here.
  */
